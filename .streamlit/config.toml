@@ -1,0 +1,37 @@
+[server]
+# Match the upload widget limit to the application's 100 MB per-batch intake limit.
+maxUploadSize = 100
+
+[theme]
+base = "light"
+primaryColor = "#08764d"
+backgroundColor = "#f5f8fa"
+secondaryBackgroundColor = "#eef3f5"
+textColor = "#172b3a"
+font = "sans-serif"
+borderColor = "#dce6eb"
+showWidgetBorder = true
+
+# Status palette: readable text on light semantic backgrounds.
+yellowColor = "#8b6400"
+yellowBackgroundColor = "#fff4d6"
+yellowTextColor = "#63460a"
+greenColor = "#17643a"
+greenBackgroundColor = "#e8f5eb"
+greenTextColor = "#1c5936"
+redColor = "#aa2c2c"
+redBackgroundColor = "#fdecec"
+redTextColor = "#8b2525"
+blueColor = "#21618a"
+blueBackgroundColor = "#eaf3f8"
+blueTextColor = "#214e67"
+orangeColor = "#9b5519"
+orangeBackgroundColor = "#fff1e5"
+orangeTextColor = "#80400d"
+
+[theme.sidebar]
+primaryColor = "#08764d"
+backgroundColor = "#edf3f5"
+secondaryBackgroundColor = "#f7faf8"
+textColor = "#183b2d"
+borderColor = "#d4e0e5"

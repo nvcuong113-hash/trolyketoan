@@ -7,6 +7,12 @@
 - Static GEO site: thư mục web/, deploy Cloudflare Pages với output directory web.
 - Legal RAG: nạp văn bản chính thức theo metadata hiệu lực; chỉ tài liệu được quản trị viên xác nhận mới được truy xuất.
 
+## Giao diện và màu sắc
+- Theme Streamlit mặc định ở chế độ sáng trong `.streamlit/config.toml`; màu chữ, màu nền và bảng màu cảnh báo/thành công/lỗi được khai báo tập trung.
+- CSS trong `app.py` chỉ xử lý các thành phần cần tạo kiểu riêng. Các quy tắc ép màu chữ chung lên thông báo trạng thái đã được loại bỏ để tránh chữ tối trên nền cảnh báo tối.
+- Nút chính, nút phụ, nút tải file, nút đang bị khóa, uploader, ô nhập, checkbox và menu bên trái có cặp màu riêng, ưu tiên độ tương phản.
+- Giới hạn tải tệp của Streamlit đặt ở 100 MB/tệp để không quảng cáo mức 200 MB trong khi quy trình tiếp nhận chỉ nhận tối đa 100 MB/lượt.
+
 ## Chạy Streamlit local
 1. Sao chép .env.example thành .env và điền cấu hình local; .env đã được .gitignore.
 ```bash
