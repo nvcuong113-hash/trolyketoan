@@ -130,6 +130,20 @@ div[data-baseweb="input"] > div, div[data-baseweb="select"] > div,
 }
 [data-testid="stBaseButton-primary"] *, button[kind="primary"] *,
 [data-testid="stFormSubmitButton"] button * { color: #ffffff !important; }
+/* Primary action buttons are more specific than the general sidebar/button rules below. */
+[data-testid="stButton"] [data-testid="stBaseButton-primary"],
+[data-testid="stButton"] button[kind="primary"],
+[data-testid="stFormSubmitButton"] button {
+  background: #08764d !important; color: #ffffff !important;
+  border: 1px solid #08764d !important;
+}
+[data-testid="stButton"] [data-testid="stBaseButton-primary"] *,
+[data-testid="stButton"] button[kind="primary"] *,
+[data-testid="stFormSubmitButton"] button * { color: #ffffff !important; }
+[data-testid="stButton"] [data-testid="stBaseButton-primary"]:hover,
+[data-testid="stButton"] button[kind="primary"]:hover {
+  background: #075b3c !important; border-color: #075b3c !important;
+}
 [data-testid="stBaseButton-primary"]:hover, button[kind="primary"]:hover,
 [data-testid="stFormSubmitButton"] button:hover {
   background: #075b3c !important; border-color: #075b3c !important;
