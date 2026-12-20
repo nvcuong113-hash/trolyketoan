@@ -206,7 +206,6 @@ def export_bytes(label, data, filename, key):
         key=key, use_container_width=True,
         on_click=clear_data if st.session_state.get("clear_after_download", True) else None)
 
-@st.fragment(run_every="3s")
 def show_guide(purpose, steps, result, glossary=None, caution=None):
     """Plain-language instructions for staff who are not accounting specialists."""
     step_html = "".join(f"<li>{html_escape(str(step))}</li>" for step in steps)
@@ -235,6 +234,7 @@ def show_guide(purpose, steps, result, glossary=None, caution=None):
     )
 
 
+@st.fragment(run_every="3s")
 def payment_status_widget(client, payment_code):
     try:
         rows = client.table("payments").select("status,paid_at,plan,amount,expires_at").eq("payment_code",payment_code).limit(1).execute().data
