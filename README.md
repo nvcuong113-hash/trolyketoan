@@ -96,3 +96,12 @@ Mỗi phân hệ có nút tải file mẫu trực tiếp trong giao diện. FR-0
 - Kế toán nhập chi phí thực tế từng lô LOG. Hệ thống không tự gộp chéo lô; chi phí chỉ được đưa vào giá vốn khi có lựa chọn xác nhận riêng. VAT đầu vào không tự động được đưa vào giá vốn.
 - Phân bổ theo giá trị, số lượng, chia đều hoặc tỷ trọng do kế toán nhập. Đây là công cụ tính toán hỗ trợ, không thay thế đánh giá bản chất chi phí, chính sách kế toán và hồ sơ chứng từ.
 - Workbook xuất ra là bộ hồ sơ kiểm soát trước khi nhập MISA AMIS, KHÔNG phải template import AMIS. MISA AMIS tiếp tục là sổ kế toán chính thức; không có chức năng tự ghi sổ hoặc write-back.
+
+## FR-11 · Tiếp nhận hàng loạt bằng kéo thả và OCR
+- Một vùng kéo thả nhận nhiều PDF, ảnh, XML, XLSX, XLS, CSV và ZIP; có thể thả cả gói hồ sơ đã gom theo thư mục mã LOG.
+- ZIP được mở trong RAM và nhóm lại theo mã LOG; không giải nén ra ổ đĩa. Bỏ qua đường dẫn nguy hiểm, giới hạn tối đa 150 tệp sau khi mở ZIP, 100 MB tổng dung lượng và 300 entry/ZIP.
+- XML hóa đơn được đọc cục bộ; bảng tính được nhận diện sơ bộ thành sao kê, bảng kê hóa đơn, bảng dự kiến giá nhập hoặc bảng tính khác. Sao kê Excel được chuẩn hóa các cột Nợ/Có và đưa vào lưới giao dịch mà không cần map thủ công.
+- PDF/ảnh chỉ được gửi OCR tới Gemini sau khi người dùng tick xác nhận. Mỗi lô OCR tối đa 15 tệp; mỗi tệp tối đa 25 MB; dùng model GEMINI_MODEL. Trường thiếu/không chắc được đưa vào lưới sửa trước khi kế toán tải kết quả.
+- Trùng nội dung file được phát hiện bằng SHA-256 trong phiên và bỏ qua lần xử lý lặp; không lưu hash/file vào database.
+- Kế toán chỉ cần rà soát dữ liệu OCR, sửa trường chưa đúng và xuất bộ Excel kết quả; không tự hạch toán hoặc ghi sổ vào MISA AMIS.
+- OCR có gửi nội dung PDF/ảnh cho Google Gemini API; phải được tổ chức cho phép và rà soát điều khoản dữ liệu trước khi dùng chứng từ thật. XML/Excel/CSV được đọc cục bộ.

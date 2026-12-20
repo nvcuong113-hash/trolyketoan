@@ -20,6 +20,7 @@ from sample_data import sample_workbook, sample_xml_zip, sample_legal_questions
 from reports import management_report_pdf
 from document_ai import extract_document, documents_to_dataframes, normalize_bank_statement, reconcile_invoice_registers, map_invoice_payments
 from business_workflows import (adapt_import_plan, allocate_import_costs, analyze_import_archive, build_misa_amis_handoff, reconcile_invoice_registers_with_suggestions)
+from intake_workflow import process_intake_batch
 
 st.set_page_config(page_title="Trợ lý Kế toán SME", page_icon="🧾", layout="wide")
 TTL_SECONDS = 600
@@ -163,9 +164,137 @@ with st.sidebar:
         clear_data()
         st.rerun()
 
-tabs = st.tabs(["Tổng quan","01 · Đối soát","02 · Hóa đơn","03 · Xuất dữ liệu","04 · Tuổi nợ","05 · Pre-audit","06 · Báo cáo","07 · Cố vấn thuế","08 · Tài khoản & gói", "09 · AI Chứng từ & Đối chiếu", "10 · Nhập khẩu & MISA AMIS"])
+tabs = st.tabs(["00 · Kéo thả & OCR","Tổng quan","01 · Đối soát","02 · Hóa đơn","03 · Xuất dữ liệu","04 · Tuổi nợ","05 · Pre-audit","06 · Báo cáo","07 · Cố vấn thuế","08 · Tài khoản & gói", "09 · AI Chứng từ & Đối chiếu", "10 · Nhập khẩu & MISA AMIS"])
 
 with tabs[0]:
+    st.subheader("Tiếp nhận hồ sơ một lần – kéo thả, đọc tự động, kế toán chỉ rà soát")
+    st.caption(
+        "Kéo thả nhiều tệp hoặc một ZIP hồ sơ vào cùng một vùng. XML và Excel được đọc cục bộ; "
+        "PDF/ảnh mới được gửi OCR khi người dùng xác nhận. Hệ thống tự nhận diện sơ bộ theo nội dung/tên file và gom theo mã LOG."
+    )
+    api_key = get_setting("GEMINI_API_KEY", "")
+    model_name = get_setting("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    intake_uploads = st.file_uploader(
+        "Kéo thả hoặc chọn nhiều tệp: PDF, ảnh, XML, Excel, CSV, ZIP",
+        type=["pdf", "png", "jpg", "jpeg", "xml", "xlsx", "xls", "csv", "zip"],
+        accept_multiple_files=True,
+        key=upload_key("unified_intake_files"),
+        help="Có thể chọn nhiều tệp cùng lúc, hoặc gom theo thư mục LOG rồi nén ZIP. Mỗi lượt tối đa 150 tệp sau khi mở ZIP và tổng dung lượng 100 MB."
+    )
+    st.warning(
+        "Khi bật OCR, nội dung PDF/ảnh được gửi tới Google Gemini API. Chỉ bật khi tổ chức cho phép xử lý dữ liệu theo điều khoản của Google. "
+        "Tệp XML/Excel/CSV được đọc cục bộ, không gửi sang Gemini. Không có tệp nào được lưu vào database hoặc ghi ra ổ đĩa."
+    )
+    allow_batch_ocr = st.checkbox(
+        "Tôi đồng ý gửi riêng các tệp PDF/ảnh trong lô này tới Gemini để OCR.",
+        value=False,
+        key="unified_intake_ocr_consent"
+    )
+    if not api_key:
+        st.caption("Chưa có GEMINI_API_KEY: vẫn đọc được XML/Excel/CSV và kiểm kê ZIP; OCR PDF/ảnh sẽ được đánh dấu chờ cấu hình.")
+    if st.button(
+        "⬇ Đọc toàn bộ hồ sơ",
+        type="primary",
+        disabled=not intake_uploads,
+        use_container_width=True,
+        key="run_unified_intake"
+    ):
+        try:
+            payload = [{"name": uploaded.name, "content": uploaded.getvalue()} for uploaded in intake_uploads]
+            with st.spinner("Đang mở ZIP, nhận diện bảng, đọc XML và OCR các PDF/ảnh đã được cho phép..."):
+                batch = process_intake_batch(
+                    payload,
+                    api_key=api_key,
+                    model=model_name,
+                    allow_ocr=bool(allow_batch_ocr),
+                )
+            st.session_state["unified_intake_result"] = batch
+            st.session_state["_unified_intake_version"] = int(st.session_state.get("_unified_intake_version", 0)) + 1
+            st.success(
+                f"Đã tiếp nhận {len(batch['files'])} mục. "
+                f"OCR {batch['ocr_count']} PDF/ảnh; XML và bảng tính được xử lý cục bộ."
+            )
+        except Exception as exc:
+            st.error(f"Không thể xử lý lô hồ sơ: {exc}")
+
+    batch = st.session_state.get("unified_intake_result")
+    if batch:
+        files_df = batch.get("files", pd.DataFrame())
+        invoices_df = batch.get("invoices", pd.DataFrame())
+        transactions_df = batch.get("transactions", pd.DataFrame())
+        pending_ocr = int(files_df["Kết quả xử lý"].eq("Chờ xác nhận OCR").sum()) if not files_df.empty else 0
+        failures = int(files_df["Kết quả xử lý"].astype(str).str.contains("Lỗi|Không đọc được|vượt giới hạn|quá lớn", case=False, regex=True).sum()) if not files_df.empty else 0
+        recognized = int(files_df["Kết quả xử lý"].astype(str).str.startswith(("Đã OCR", "Đã đọc", "Đã nhận diện")).sum()) if not files_df.empty else 0
+        c1, c2, c3, c4 = st.columns(4)
+        c1.metric("Tệp/đầu mục", len(files_df))
+        c2.metric("Đã nhận diện/đọc", recognized)
+        c3.metric("Chờ OCR", pending_ocr)
+        c4.metric("Cần xử lý lại", failures)
+
+        st.markdown("**Danh mục tệp tự nhận diện**")
+        st.dataframe(files_df, use_container_width=True, hide_index=True)
+        if pending_ocr:
+            st.info("Có PDF/ảnh đang chờ OCR. Tick xác nhận ở trên và bấm “Đọc toàn bộ hồ sơ” để xử lý; các XML/Excel vẫn được đọc tự động.")
+
+        version = int(st.session_state.get("_unified_intake_version", 1))
+        st.divider()
+        st.markdown("**Hóa đơn nhận diện được – chỉ sửa các trường AI đọc thiếu/sai**")
+        if invoices_df is not None and not invoices_df.empty:
+            edited_invoices = st.data_editor(
+                invoices_df,
+                use_container_width=True,
+                hide_index=True,
+                num_rows="dynamic",
+                key=f"unified_intake_invoices_{version}",
+            )
+            st.session_state["unified_intake_edited_invoices"] = edited_invoices
+        else:
+            st.caption("Chưa nhận diện được hóa đơn trong lô này.")
+
+        st.markdown("**Giao dịch ngân hàng/UNC nhận diện được**")
+        if transactions_df is not None and not transactions_df.empty:
+            edited_transactions = st.data_editor(
+                transactions_df,
+                use_container_width=True,
+                hide_index=True,
+                num_rows="dynamic",
+                key=f"unified_intake_transactions_{version}",
+            )
+            st.session_state["unified_intake_edited_transactions"] = edited_transactions
+        else:
+            st.caption("Chưa nhận diện được giao dịch trong lô này.")
+
+        for index, table in enumerate(batch.get("tables", []), start=1):
+            with st.expander(f"{table['kind']} · {table['source']} · {len(table['frame'])} dòng"):
+                st.dataframe(table["frame"].head(500), use_container_width=True, hide_index=True)
+                if len(table["frame"]) > 500:
+                    st.caption("Bản xem trước giới hạn 500 dòng; file xuất tổng hợp vẫn giữ toàn bộ dữ liệu đã đọc.")
+
+        if st.button("Tạo bộ Excel kết quả từ lô hồ sơ", key=f"build_unified_intake_export_{version}"):
+            sheets = {
+                "Danh_muc_tap_tin": files_df,
+                "Hoa_don": st.session_state.get("unified_intake_edited_invoices", invoices_df),
+                "Giao_dich": st.session_state.get("unified_intake_edited_transactions", transactions_df),
+            }
+            if batch.get("ocr_summary") is not None and not batch["ocr_summary"].empty:
+                sheets["Tom_tat_OCR"] = batch["ocr_summary"]
+            for index, table in enumerate(batch.get("tables", []), start=1):
+                sheets[f"Bang_{index}_{table['kind'][:18]}"] = table["frame"]
+            st.session_state["unified_intake_export_bytes"] = excel_bytes(sheets)
+        if st.session_state.get("unified_intake_export_bytes"):
+            export_bytes(
+                "⬇ Tải bộ kết quả đã rà soát",
+                st.session_state["unified_intake_export_bytes"],
+                "Ket_qua_tiep_nhan_ho_so.xlsx",
+                "unified_intake_export",
+            )
+        st.caption(
+            "Độ tin cậy OCR chỉ là chỉ báo để ưu tiên rà soát, không phải xác nhận tính hợp lệ hóa đơn/chữ ký số. "
+            "Không tự tạo bút toán, không ghi sổ và không đồng bộ ngược vào MISA AMIS."
+        )
+
+
+with tabs[1]:
     st.subheader("Trung tâm nghiệp vụ kế toán")
     a,b,c,d = st.columns(4)
     a.metric("Phân hệ","10"); b.metric("Định dạng","XLSX · CSV · XML · ZIP"); c.metric("Sổ kế toán chính thức","MISA AMIS"); d.metric("Timeout phiên","10 phút")
@@ -183,7 +312,7 @@ with tabs[0]:
     st.markdown("**Tài liệu tham khảo:**")
     st.markdown("- [Cơ sở dữ liệu quốc gia về văn bản pháp luật](https://vbpl.moj.gov.vn/)")
 
-with tabs[1]:
+with tabs[2]:
     st.subheader("Đối soát sao kê ngân hàng & ghép hóa đơn trả gộp")
     sample_cols = st.columns(2)
     with sample_cols[0]: download_sample_excel("⬇ File mẫu sao kê", "fr01", "sample_fr01_bank", "Sao_ke")
@@ -222,7 +351,7 @@ with tabs[1]:
                 st.dataframe(outgoing[outgoing["Tiền chi"]>0],use_container_width=True,hide_index=True)
                 st.caption("Định khoản chỉ là gợi ý theo từ khóa; chưa tự xác định VAT hoặc đối tượng hạch toán.")
 
-with tabs[2]:
+with tabs[3]:
     st.subheader("Kiểm soát hóa đơn XML & nợ chứng từ")
     sample_cols = st.columns(2)
     with sample_cols[0]: download_sample_bytes("⬇ ZIP hóa đơn XML mẫu", sample_xml_zip(), "HoaDon_XML_Mau.zip", "application/zip", "sample_fr02_xml")
@@ -261,7 +390,7 @@ with tabs[2]:
         export("⬇ Tải báo cáo hóa đơn và nợ chứng từ",{"Hoa_don":invoices,"No_chung_tu":missing},"Bao_cao_hoa_don_no_chung_tu.xlsx","invoice_export")
     st.warning("Parser kiểm tra trường dữ liệu và dấu hiệu có cấu trúc chữ ký; chưa xác thực mật mã chữ ký số hoặc tra cứu trạng thái hóa đơn tại cơ quan Thuế.")
 
-with tabs[3]:
+with tabs[4]:
     st.subheader("Nhập một lần – xuất đa đích")
     download_sample_excel("⬇ File mẫu dữ liệu trung gian", "fr03", "sample_fr03_staging", "Du_lieu_giao_dich")
     source = st.file_uploader("Tải nhật ký thu-chi / dữ liệu đã đối soát",["xlsx","xls","csv"],key=upload_key("staging_file"))
@@ -322,7 +451,7 @@ with tabs[3]:
             export_bytes("⬇ Tải file đã ánh xạ theo mẫu",st.session_state["result_mapped_template"],f"Import_{target}.xlsx","mapped_template_export")
     st.info("MISA AMIS vẫn là phần mềm kế toán chính thức. File trung gian không thay thế AMIS; chỉ import theo mẫu xuất từ đúng phân hệ/phiên bản AMIS sau khi kế toán kiểm tra. Không có chức năng tự động ghi sổ hoặc đồng bộ ngược vào AMIS.")
 
-with tabs[4]:
+with tabs[5]:
     st.subheader("Quản trị tuổi nợ & tin nhắn nhắc việc")
     download_sample_excel("⬇ File mẫu công nợ và ngày đến hạn", "fr04", "sample_fr04_aging", "Cong_no")
     f = st.file_uploader("Danh sách công nợ có ngày đến hạn",["xlsx","xls","csv"],key=upload_key("aging_file"))
@@ -345,7 +474,7 @@ with tabs[4]:
                 st.text_area("Tin nhắn nhắc nhân viên hoàn ứng",row["Tin nhắn nhắc hoàn ứng"],key=f"staff_{i}")
         export("⬇ Tải báo cáo tuổi nợ",{"Tuoi_no":aging},"Bao_cao_tuoi_no.xlsx","aging_export")
 
-with tabs[5]:
+with tabs[6]:
     st.subheader("Kiểm toán nhanh trước kỳ thuế – Pre-audit")
     sample_cols = st.columns(3)
     with sample_cols[0]: download_sample_excel("⬇ Nhật ký chung mẫu", "fr05", "sample_fr05_journal", "Nhat_ky_chung")
@@ -375,7 +504,7 @@ with tabs[5]:
         export("⬇ Tải báo cáo Pre-audit",{"Canh_bao":audit},"Bao_cao_Pre_Audit.xlsx","audit_export")
     st.caption("Các quy tắc là cảnh báo sơ bộ, không tự kết luận vi phạm thuế. Ngưỡng/điều kiện thanh toán không dùng tiền mặt phải xét theo văn bản, kỳ và loại thuế áp dụng.")
 
-with tabs[6]:
+with tabs[7]:
     st.subheader("Báo cáo quản trị nhanh cho Giám đốc")
     sample_cols = st.columns(4)
     with sample_cols[0]: download_sample_excel("⬇ Sao kê mẫu", "fr06", "sample_fr06_cash", "Sao_ke")
@@ -439,7 +568,7 @@ with tabs[6]:
             except Exception as exc:
                 st.warning(f"Chưa tạo được PDF dashboard: {exc}")
 
-with tabs[7]:
+with tabs[8]:
     st.subheader("Cố vấn nghiệp vụ & pháp lý thuế có kiểm chứng")
     download_sample_bytes("⬇ Tải câu hỏi mẫu", sample_legal_questions(), "Cau_hoi_mau_co_van_thue.txt", "text/plain; charset=utf-8", "sample_fr07_questions")
     st.warning("Chỉ tài liệu có metadata hiệu lực và được người quản trị xác nhận mới được tìm kiếm. Hệ thống không tự xác minh hiệu lực của file tải lên.")
@@ -518,7 +647,7 @@ with tabs[7]:
     st.markdown("- [Luật Thuế TNDN 67/2025/QH15](https://vanban.chinhphu.vn/?classid=1&docid=214607&pageid=27160&typ=)")
     st.markdown("- [Luật 09/2026/QH16 – sửa đổi các luật thuế](https://vanban.chinhphu.vn/?docid=218095&pageid=27160&typegroupid=3)")
 
-with tabs[8]:
+with tabs[9]:
     st.subheader("Tài khoản, gói cước & thanh toán VietQR")
     download_sample_excel("⬇ Tải bảng mẫu gói dịch vụ và MST", "fr08", "sample_fr08_plans")
     st.dataframe(pd.DataFrame([
@@ -607,7 +736,7 @@ with tabs[8]:
 
 
 
-with tabs[9]:
+with tabs[10]:
     st.subheader("AI OCR chứng từ PDF/ảnh & mapping đối chiếu đa nguồn")
     st.caption("Đọc hóa đơn, sao kê, ủy nhiệm chi và ảnh chụp nội dung chuyển tiền; chuẩn hóa dữ liệu rồi gợi ý ghép chứng từ.")
     st.warning(
@@ -800,7 +929,7 @@ st.divider()
 st.caption("Trợ lý Kế toán SME · MVP mở rộng theo SRS v1.0 · Kế toán cần kiểm tra kết quả trước khi ghi sổ/kê khai.")
 
 
-with tabs[10]:
+with tabs[11]:
     st.subheader("Hồ sơ nhập khẩu theo mã LOG & kiểm soát giá vốn")
     st.info(
         "MISA AMIS tiếp tục là phần mềm kế toán chính thức. Phân hệ này chỉ kiểm kê hồ sơ, "
