@@ -45,12 +45,13 @@
 - [ ] Thử câu hỏi có căn cứ và câu hỏi không có căn cứ; trường hợp không có căn cứ phải từ chối kết luận.
 - [ ] Không đưa dữ liệu khách hàng, số hợp đồng hoặc thông tin mật vào câu hỏi AI.
 
-## E. MISA / VACOM
-- [ ] Tải đúng mẫu import từ phiên bản MISA/VACOM đang dùng.
-- [ ] Dùng mẫu riêng cho Thu tiền gửi, Chi tiền gửi và Chuyển tiền nội bộ; không nhập trực tiếp sao kê ngân hàng.
-- [ ] Chọn tiền tố và số chứng từ bắt đầu không trùng số đã ghi sổ.
-- [ ] Soát lại ngày hạch toán, ngày chứng từ, số chứng từ, đối tượng, tài khoản, số tiền và mã hóa đơn.
-- [ ] Thử import trên dữ liệu test/đơn vị test trước khi dùng dữ liệu thật.
+## E. MISA AMIS – hệ thống kế toán chính thức
+- [ ] Tải đúng mẫu Excel import từ đúng phân hệ và phiên bản MISA AMIS doanh nghiệp đang sử dụng.
+- [ ] Giữ MISA AMIS là nơi ghi sổ chính thức; Trợ lý Kế toán chỉ kiểm soát, chuẩn hóa và chuẩn bị dữ liệu.
+- [ ] Phân biệt bộ hồ sơ kiểm soát/working paper của Trợ lý Kế toán với mẫu import native của MISA AMIS; không import workbook FR-10 như file chứng từ.
+- [ ] Với FR-03, dùng đúng template AMIS được xuất từ phần mềm; kiểm tra ngày hạch toán, ngày chứng từ, số chứng từ, tài khoản, mã đối tượng, mã hàng, thuế và kỳ kế toán.
+- [ ] Thử import trên dữ liệu test/đơn vị test trước khi dùng dữ liệu thật; kế toán tự xác nhận và ghi sổ trên MISA AMIS.
+- [ ] Không bật API write-back/tự động ghi sổ khi chưa có API/ủy quyền và nghiệm thu riêng.
 
 ## F. Nghiệm thu trước production
 - [ ] Chạy GitHub Actions; yêu cầu compile, PostgreSQL schema parser và toàn bộ pytest đều PASS.
