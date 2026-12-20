@@ -3,6 +3,7 @@ from __future__ import annotations
 import gc
 import os
 import time
+from html import escape as html_escape
 from datetime import date
 
 import pandas as pd
@@ -23,6 +24,106 @@ from business_workflows import (adapt_import_plan, allocate_import_costs, analyz
 from intake_workflow import process_intake_batch
 
 st.set_page_config(page_title="Trợ lý Kế toán SME", page_icon="🧾", layout="wide")
+st.markdown("""
+<style>
+:root {
+  --brand: #08764d;
+  --brand-dark: #075b3c;
+  --brand-soft: #eaf5ef;
+  --ink: #172b3a;
+  --muted: #607181;
+  --line: #e2e9ee;
+  --page: #f5f8fa;
+}
+[data-testid="stAppViewContainer"] { background: var(--page); color: var(--ink); }
+[data-testid="stHeader"] { background: rgba(245,248,250,.88); }
+.main .block-container { max-width: 1480px; padding-top: 1.35rem; padding-bottom: 3rem; }
+h1, h2, h3, h4 { color: #183447; letter-spacing: -.02em; }
+h1 { font-weight: 780; }
+h2, h3 { font-weight: 720; }
+p, label, [data-testid="stCaptionContainer"] { color: #425667; }
+[data-testid="stSidebar"] { background: #edf3f5; border-right: 1px solid #dfe7eb; }
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h3 { color: #174638; }
+[data-testid="stMetric"] {
+  background: #fff; border: 1px solid var(--line); border-radius: 14px;
+  padding: 13px 15px; box-shadow: 0 2px 8px rgba(21,48,64,.035);
+}
+[data-testid="stMetricLabel"] { color: #5c7080; font-weight: 600; }
+[data-testid="stMetricValue"] { color: #173d32; font-weight: 760; }
+.stTabs [data-baseweb="tab-list"] {
+  gap: 7px; border-bottom: 1px solid #dce6e9; padding-bottom: 5px;
+  overflow-x: auto; scrollbar-width: thin;
+}
+.stTabs [data-baseweb="tab"] {
+  flex: 0 0 auto; min-height: 43px; padding: 0 14px; border-radius: 11px 11px 4px 4px;
+  color: #526675; background: #edf2f4; font-weight: 650; border: 1px solid transparent;
+}
+.stTabs [data-baseweb="tab"]:hover { color: var(--brand-dark); background: #e5f1eb; }
+.stTabs [data-baseweb="tab"][aria-selected="true"] {
+  color: var(--brand-dark); background: #fff; border: 1px solid #cfe2d8;
+  border-bottom: 3px solid var(--brand); font-weight: 760;
+}
+div.stButton > button, div.stDownloadButton > button {
+  min-height: 42px; border-radius: 11px; padding: 8px 16px; font-weight: 680;
+  border: 1px solid #cbd8df; transition: all .15s ease;
+}
+div.stButton > button[kind="primary"] {
+  color: #fff; background: var(--brand); border: 1px solid var(--brand);
+  box-shadow: 0 3px 8px rgba(8,118,77,.14);
+}
+div.stButton > button[kind="primary"]:hover {
+  color: #fff; background: var(--brand-dark); border-color: var(--brand-dark);
+  box-shadow: 0 5px 12px rgba(8,118,77,.2);
+}
+div.stButton > button:not([kind="primary"]):hover,
+div.stDownloadButton > button:hover {
+  color: var(--brand-dark); border-color: #8bb9a3; background: #f1f8f4;
+}
+[data-testid="stFileUploader"] section {
+  background: #fbfdfc; border: 1.5px dashed #a9c9b8; border-radius: 14px;
+}
+[data-testid="stFileUploader"] section:hover { border-color: var(--brand); background: #f2f9f5; }
+[data-testid="stAlert"] { border-radius: 12px; border-width: 1px; }
+[data-testid="stDataFrame"], [data-testid="stTable"] {
+  border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+}
+[data-testid="stExpander"] {
+  background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px;
+}
+div[data-baseweb="input"] > div, div[data-baseweb="select"] > div,
+[data-testid="stDateInput"] input, [data-testid="stNumberInput"] input {
+  border-radius: 10px;
+}
+.welcome-card {
+  margin: .25rem 0 1.15rem; padding: 20px 23px; border-radius: 18px;
+  background: linear-gradient(115deg,#e8f4ee 0%,#f8fbf9 58%,#edf5f8 100%);
+  border: 1px solid #d6e7dd; box-shadow: 0 3px 12px rgba(21,48,64,.035);
+}
+.welcome-eyebrow { color: #08764d; font-size: .75rem; font-weight: 800; letter-spacing: .1em; }
+.welcome-title { color: #183c32; font-size: 1.45rem; line-height: 1.35; font-weight: 780; margin: 4px 0 5px; }
+.welcome-copy { color: #526a62; font-size: .96rem; margin: 0 0 13px; }
+.welcome-flow { display: flex; flex-wrap: wrap; gap: 8px; }
+.welcome-step { background: rgba(255,255,255,.82); color: #245744; border: 1px solid #d1e4d8; border-radius: 999px; padding: 6px 11px; font-size: .82rem; font-weight: 700; }
+.guide-card {
+  margin: 0 0 1.1rem; padding: 16px 18px; background: #fff;
+  border: 1px solid #dce8e2; border-left: 4px solid #159466; border-radius: 13px;
+  box-shadow: 0 2px 8px rgba(21,48,64,.025);
+}
+.guide-kicker { color: #08764d; font-size: .72rem; font-weight: 800; letter-spacing: .09em; margin-bottom: 5px; }
+.guide-purpose { color: #203b4a; font-weight: 650; margin-bottom: 10px; }
+.guide-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 12px; }
+.guide-label { color: #617482; font-size: .77rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 800; margin-bottom: 5px; }
+.guide-card ol { margin: 0; padding-left: 20px; color: #3e5361; }
+.guide-card li { padding: 2px 0 4px 2px; }
+.guide-result { background: #f0f7f3; border-radius: 10px; padding: 10px 12px; color: #285543; }
+.guide-foot { color: #6d5b34; background: #fff8e8; border-radius: 9px; padding: 8px 10px; margin-top: 10px; font-size: .86rem; }
+@media (max-width: 760px) {
+  .main .block-container { padding-left: 1rem; padding-right: 1rem; }
+  .guide-grid { grid-template-columns: 1fr; }
+  .welcome-title { font-size: 1.18rem; }
+}
+</style>
+""", unsafe_allow_html=True)
 TTL_SECONDS = 600
 PLAN_LABELS = {"internal": "Kế toán Nội bộ", "service": "Kế toán Dịch vụ"}
 
@@ -105,6 +206,34 @@ def export_bytes(label, data, filename, key):
         key=key, use_container_width=True,
         on_click=clear_data if st.session_state.get("clear_after_download", True) else None)
 
+def show_guide(purpose, steps, result, glossary=None, caution=None):
+    """Plain-language instructions for staff who are not accounting specialists."""
+    step_html = "".join(f"<li>{html_escape(str(step))}</li>" for step in steps)
+    glossary_html = (
+        f'<div class="guide-foot"><strong>Giải thích dễ hiểu:</strong> {html_escape(glossary)}</div>'
+        if glossary else ""
+    )
+    caution_html = (
+        f'<div class="guide-foot"><strong>Lưu ý:</strong> {html_escape(caution)}</div>'
+        if caution else ""
+    )
+    st.markdown(
+        f"""
+        <div class="guide-card">
+          <div class="guide-kicker">HƯỚNG DẪN NHANH · KHÔNG CẦN BIẾT SÂU VỀ KẾ TOÁN</div>
+          <div class="guide-purpose">{html_escape(purpose)}</div>
+          <div class="guide-grid">
+            <div><div class="guide-label">Bạn làm theo các bước này</div><ol>{step_html}</ol></div>
+            <div class="guide-result"><div class="guide-label">Bạn sẽ nhận được</div>{html_escape(result)}</div>
+          </div>
+          {glossary_html}
+          {caution_html}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 @st.fragment(run_every="3s")
 def payment_status_widget(client, payment_code):
     try:
@@ -146,7 +275,20 @@ if client and current_user:
 st.session_state["active_subscription"] = subscription if subscription and subscription.get("expires_at") else None
 
 st.title("🧾 Trợ lý Kế toán SME")
-st.caption("Đối soát ngân hàng · Kiểm soát chứng từ · Quản trị dòng tiền")
+st.caption("Công cụ hỗ trợ xử lý chứng từ và kiểm soát dữ liệu — không thay thế phần mềm kế toán chính thức.")
+st.markdown("""
+<div class="welcome-card">
+  <div class="welcome-eyebrow">BẮT ĐẦU TỪ ĐÂY</div>
+  <div class="welcome-title">Bạn không cần giỏi kế toán để sử dụng các bước hỗ trợ</div>
+  <div class="welcome-copy">Hãy đưa chứng từ vào, xem ứng dụng đọc được gì, kiểm tra những chỗ được đánh dấu và tải kết quả để kế toán phụ trách duyệt.</div>
+  <div class="welcome-flow">
+    <span class="welcome-step">1 · Tải chứng từ</span>
+    <span class="welcome-step">2 · Kiểm tra kết quả</span>
+    <span class="welcome-step">3 · Tải file bàn giao</span>
+    <span class="welcome-step">MISA AMIS vẫn là nơi ghi sổ chính thức</span>
+  </div>
+</div>
+""", unsafe_allow_html=True)
 if client is None:
     st.info("Chế độ dùng thử đang mở. Đăng nhập và thanh toán sẽ hoạt động sau khi cấu hình Supabase.")
 elif current_user:
@@ -164,10 +306,17 @@ with st.sidebar:
         clear_data()
         st.rerun()
 
-tabs = st.tabs(["00 · Kéo thả & OCR","Tổng quan","01 · Đối soát","02 · Hóa đơn","03 · Xuất dữ liệu","04 · Tuổi nợ","05 · Pre-audit","06 · Báo cáo","07 · Cố vấn thuế","08 · Tài khoản & gói", "09 · AI Chứng từ & Đối chiếu", "10 · Nhập khẩu & MISA AMIS"])
+tabs = st.tabs(["Bắt đầu · Tải chứng từ","Tổng quan","Tiền vào · Đối soát","Hóa đơn · Chứng từ","Chuẩn bị MISA AMIS","Nhắc công nợ","Kiểm tra dữ liệu","Báo cáo","Hỏi đáp thuế","Tài khoản","AI đọc chứng từ","Hồ sơ nhập khẩu"])
 
 with tabs[0]:
-    st.subheader("Tiếp nhận hồ sơ một lần – kéo thả, đọc tự động, kế toán chỉ rà soát")
+    st.subheader("Bắt đầu: tải chứng từ và đọc tự động")
+    show_guide(
+        "Dùng chức năng này khi bạn có nhiều hóa đơn, sao kê hoặc hồ sơ giấy tờ và muốn đưa vào ứng dụng chỉ bằng một lần tải.",
+        ["Kéo thả nhiều tệp hoặc một file ZIP vào ô tải chứng từ.", "Chỉ bật đồng ý OCR khi công ty cho phép gửi PDF/ảnh tới Google Gemini; XML, Excel và CSV được đọc ngay trên ứng dụng.", "Bấm nút đọc hồ sơ, xem lại các bảng nhận diện và sửa thông tin chưa đúng trước khi tải file kết quả."],
+        "Danh mục chứng từ, dữ liệu hóa đơn, giao dịch và các bảng Excel/CSV đọc được. Đây là dữ liệu nháp để kiểm tra, chưa phải bút toán kế toán.",
+        glossary="OCR là công nghệ máy đọc chữ từ ảnh/PDF. LOG là mã để gom chứng từ của một lô nhập khẩu.",
+        caution="AI có thể đọc sai chữ hoặc số. Luôn mở chứng từ gốc để kiểm tra; chức năng này không tự ghi sổ."
+    )
     st.caption(
         "Kéo thả nhiều tệp hoặc một ZIP hồ sơ vào cùng một vùng. XML và Excel được đọc cục bộ; "
         "PDF/ảnh mới được gửi OCR khi người dùng xác nhận. Hệ thống tự nhận diện sơ bộ theo nội dung/tên file và gom theo mã LOG."
@@ -193,7 +342,7 @@ with tabs[0]:
     if not api_key:
         st.caption("Chưa có GEMINI_API_KEY: vẫn đọc được XML/Excel/CSV và kiểm kê ZIP; OCR PDF/ảnh sẽ được đánh dấu chờ cấu hình.")
     if st.button(
-        "⬇ Đọc toàn bộ hồ sơ",
+        "⬇ Đọc file và tạo bản nháp",
         type="primary",
         disabled=not intake_uploads,
         use_container_width=True,
@@ -295,7 +444,13 @@ with tabs[0]:
 
 
 with tabs[1]:
-    st.subheader("Trung tâm nghiệp vụ kế toán")
+    st.subheader("Tổng quan: nên làm theo thứ tự nào?")
+    show_guide(
+        "Đây là trang dành cho người mới. Hãy xử lý chứng từ trước, sau đó mới đối chiếu và chuẩn bị dữ liệu bàn giao cho kế toán.",
+        ["Bước 1: vào “Bắt đầu · Tải chứng từ” để đưa hồ sơ vào.", "Bước 2: chọn chức năng đúng với việc cần làm: kiểm tra hóa đơn, so sánh tiền về, nhắc công nợ hoặc tính chi phí nhập khẩu.", "Bước 3: tải báo cáo và gửi kế toán phụ trách kiểm tra trên MISA AMIS."],
+        "Một bộ dữ liệu đã được sắp xếp và các báo cáo hỗ trợ kiểm tra. MISA AMIS vẫn là sổ kế toán chính thức.",
+        glossary="“Đối chiếu” nghĩa là so sánh hai nguồn dữ liệu để tìm phần khớp và phần chưa khớp."
+    )
     a,b,c,d = st.columns(4)
     a.metric("Phân hệ","10"); b.metric("Định dạng","XLSX · CSV · XML · ZIP"); c.metric("Sổ kế toán chính thức","MISA AMIS"); d.metric("Timeout phiên","10 phút")
     st.markdown("""
@@ -313,7 +468,14 @@ with tabs[1]:
     st.markdown("- [Cơ sở dữ liệu quốc gia về văn bản pháp luật](https://vbpl.moj.gov.vn/)")
 
 with tabs[2]:
-    st.subheader("Đối soát sao kê ngân hàng & ghép hóa đơn trả gộp")
+    st.subheader("So sánh tiền ngân hàng nhận với công nợ khách hàng")
+    show_guide(
+        "Dùng khi công ty nhận tiền khách hàng và cần biết khoản tiền đó có thể tương ứng với hóa đơn nào.",
+        ["Tải file sao kê ngân hàng — nơi ghi các khoản tiền thực tế vào tài khoản.", "Tải file công nợ phải thu — danh sách khách hàng và số tiền họ còn phải trả.", "Bấm so sánh, xem các khoản đã khớp và đặc biệt kiểm tra nhóm “Chưa xác định”, rồi tải báo cáo."],
+        "Danh sách giao dịch khớp một hóa đơn, khớp nhiều hóa đơn trong một lần chuyển tiền hoặc chưa tìm được hóa đơn phù hợp.",
+        glossary="“Trả gộp” là khách hàng chuyển một khoản tiền để thanh toán nhiều hóa đơn cùng lúc.",
+        caution="Kết quả ghép là gợi ý dựa trên tên đối tác và số tiền. Không dùng kết quả này làm xác nhận đã thu tiền nếu chưa kiểm tra."
+    )
     sample_cols = st.columns(2)
     with sample_cols[0]: download_sample_excel("⬇ File mẫu sao kê", "fr01", "sample_fr01_bank", "Sao_ke")
     with sample_cols[1]: download_sample_excel("⬇ File mẫu công nợ", "fr01", "sample_fr01_ar", "Cong_no")
@@ -322,7 +484,7 @@ with tabs[2]:
     ar = right.file_uploader("2. Danh sách công nợ phải thu",["xlsx","xls","csv"],key=upload_key("ar"))
     threshold = st.slider("Ngưỡng khớp từ khóa đối tác",0.60,1.00,0.80,0.01)
     epsilon = st.number_input("Sai số ghép hóa đơn (VNĐ)",0,100000,1000,100)
-    if st.button("🔎 Thực hiện đối soát",type="primary",disabled=not(bank and ar)):
+    if st.button("🔎 So sánh sao kê với công nợ",type="primary",disabled=not(bank and ar)):
         try:
             bank_df = read_upload(bank,["Ngày giao dịch","Số tiền ghi Có","Nội dung giao dịch"])
             ar_df = read_upload(ar,["Tên khách hàng","Số hóa đơn","Số tiền phải thu"])
@@ -352,7 +514,14 @@ with tabs[2]:
                 st.caption("Định khoản chỉ là gợi ý theo từ khóa; chưa tự xác định VAT hoặc đối tượng hạch toán.")
 
 with tabs[3]:
-    st.subheader("Kiểm soát hóa đơn XML & nợ chứng từ")
+    st.subheader("Kiểm tra hóa đơn và tìm khoản chi còn thiếu chứng từ")
+    show_guide(
+        "Dùng khi bạn muốn xem hóa đơn điện tử có thông tin cơ bản phù hợp không và khoản tiền đã chi có tìm được hóa đơn đi kèm không.",
+        ["Nhập mã số thuế và tên doanh nghiệp của công ty.", "Tải file hóa đơn XML hoặc ZIP chứa nhiều hóa đơn; có thể tải thêm file sao kê/nhật ký thanh toán.", "Bấm kiểm tra, xem trạng thái từng hóa đơn và tải danh sách khoản chi cần bổ sung giấy tờ."],
+        "Bảng hóa đơn được đọc và phân nhóm: đủ chứng từ, thanh toán một phần hoặc còn treo/chưa ghép được.",
+        glossary="“Nợ chứng từ” là đã có khoản chi nhưng hồ sơ chứng minh như hóa đơn chưa được tìm thấy hoặc chưa ghép được.",
+        caution="Ứng dụng chưa xác thực mật mã chữ ký số và chưa tra cứu trực tiếp trạng thái hóa đơn tại cơ quan Thuế."
+    )
     sample_cols = st.columns(2)
     with sample_cols[0]: download_sample_bytes("⬇ ZIP hóa đơn XML mẫu", sample_xml_zip(), "HoaDon_XML_Mau.zip", "application/zip", "sample_fr02_xml")
     with sample_cols[1]: download_sample_excel("⬇ Nhật ký thanh toán mẫu", "fr02", "sample_fr02_payments", "Payment_Log")
@@ -361,7 +530,7 @@ with tabs[3]:
     company = st.text_input("Tên doanh nghiệp theo đăng ký",key="co_name")
     xml = st.file_uploader("Hóa đơn XML hoặc ZIP chứa nhiều XML",["xml","zip"],key=upload_key("xml"))
     pay = st.file_uploader("Nhật ký thanh toán / sao kê tiền ra (không bắt buộc)",["xlsx","xls","csv"],key=upload_key("payments"))
-    if st.button("🧾 Kiểm tra hóa đơn và nợ chứng từ",type="primary",disabled=not xml):
+    if st.button("🧾 Kiểm tra hóa đơn và khoản chi",type="primary",disabled=not xml):
         try:
             invoices = parse_invoice_upload(xml.name,xml.getvalue(),tax,company)
             if pay:
@@ -391,12 +560,19 @@ with tabs[3]:
     st.warning("Parser kiểm tra trường dữ liệu và dấu hiệu có cấu trúc chữ ký; chưa xác thực mật mã chữ ký số hoặc tra cứu trạng thái hóa đơn tại cơ quan Thuế.")
 
 with tabs[4]:
-    st.subheader("Nhập một lần – xuất đa đích")
+    st.subheader("Chuẩn bị dữ liệu để kế toán kiểm tra và đưa vào MISA AMIS")
+    show_guide(
+        "Dùng khi bạn đã có dữ liệu thu-chi hoặc kết quả đối chiếu và muốn sắp xếp thành file dễ kiểm tra, hoặc chuẩn bị theo mẫu Excel của MISA AMIS.",
+        ["Tải file nhật ký thu-chi hoặc dữ liệu đã đối soát.", "Chọn chế độ kế toán theo hướng dẫn của kế toán phụ trách; nếu không chắc, không tự chọn mà hãy hỏi người phụ trách.", "Đọc và sửa các dòng dữ liệu, tạo báo cáo, hoặc tải đúng mẫu Excel từ MISA AMIS rồi mới ánh xạ dữ liệu."],
+        "Báo cáo thu-chi và file dữ liệu đã chuẩn hóa; nếu có mẫu MISA AMIS phù hợp thì tạo thêm file theo đúng cấu trúc mẫu đó.",
+        glossary="“Chuẩn hóa” là sắp xếp tên cột, ngày tháng và số tiền về cùng một cách trình bày để dễ kiểm tra.",
+        caution="File của ứng dụng không tự ghi sổ và không thay thế file mẫu import chính thức. Chỉ kế toán có trách nhiệm mới quyết định import vào AMIS."
+    )
     download_sample_excel("⬇ File mẫu dữ liệu trung gian", "fr03", "sample_fr03_staging", "Du_lieu_giao_dich")
     source = st.file_uploader("Tải nhật ký thu-chi / dữ liệu đã đối soát",["xlsx","xls","csv"],key=upload_key("staging_file"))
     standard = st.selectbox("Chế độ kế toán tham chiếu",["99","133","200-transition"],
         format_func=lambda x:{"99":"Thông tư 99/2025/TT-BTC (năm tài chính bắt đầu từ 2026)","133":"Thông tư 133/2016/TT-BTC (DN nhỏ và vừa đủ điều kiện)","200-transition":"TT200 – chỉ kỳ tài chính chuyển tiếp phù hợp"}[x])
-    if st.button("Chuẩn hóa dữ liệu",disabled=not source):
+    if st.button("Đọc và sắp xếp dữ liệu",disabled=not source):
         try:
             st.session_state["data_staging"] = build_staging(read_upload(source,["Ngày giao dịch","Tiền vào","Tiền ra","Nội dung"]),standard)
             st.session_state.pop("data_exports",None)
@@ -406,7 +582,7 @@ with tabs[4]:
     if staging is not None:
         edited = st.data_editor(staging,use_container_width=True,num_rows="dynamic",key="staging_editor")
         st.session_state["data_staging"] = edited
-        if st.button("📦 Tạo báo cáo nội bộ và dữ liệu trung gian",type="primary"):
+        if st.button("📦 Tạo file kết quả để kiểm tra",type="primary"):
             internal = edited.copy()
             importable = edited[~edited["Chưa đủ chứng từ"].fillna(False).astype(bool)].copy()
             st.session_state["data_exports"] = {"internal":internal,"import":importable}
@@ -452,10 +628,16 @@ with tabs[4]:
     st.info("MISA AMIS vẫn là phần mềm kế toán chính thức. File trung gian không thay thế AMIS; chỉ import theo mẫu xuất từ đúng phân hệ/phiên bản AMIS sau khi kế toán kiểm tra. Không có chức năng tự động ghi sổ hoặc đồng bộ ngược vào AMIS.")
 
 with tabs[5]:
-    st.subheader("Quản trị tuổi nợ & tin nhắn nhắc việc")
+    st.subheader("Theo dõi khoản khách hàng còn nợ và khoản sắp đến hạn")
+    show_guide(
+        "Dùng khi công ty muốn biết khách hàng nào sắp đến hạn trả tiền, ai đang trả chậm hoặc khoản nào cần nhắc.",
+        ["Tải danh sách công nợ có tên khách hàng, số tiền và ngày phải thanh toán.", "Bấm tính thời gian còn/quá hạn và xem nhóm được phân loại.", "Mở từng dòng để lấy mẫu tin nhắn nhắc khách hàng, nhà cung cấp hoặc nhân viên; sửa nội dung trước khi gửi."],
+        "Bảng các khoản sắp đến hạn, chưa đến hạn hoặc đã quá hạn, kèm mẫu tin nhắn nhắc việc.",
+        glossary="“Tuổi nợ” là số ngày còn lại đến hạn thanh toán hoặc số ngày đã trễ hạn."
+    )
     download_sample_excel("⬇ File mẫu công nợ và ngày đến hạn", "fr04", "sample_fr04_aging", "Cong_no")
     f = st.file_uploader("Danh sách công nợ có ngày đến hạn",["xlsx","xls","csv"],key=upload_key("aging_file"))
-    if st.button("Tính tuổi nợ",disabled=not f):
+    if st.button("Tính thời gian còn/quá hạn",disabled=not f):
         try:
             st.session_state["data_aging"] = aging_report(read_upload(f,["Ngày đến hạn","Tên khách hàng","Số tiền"]))
         except Exception as exc:
@@ -475,7 +657,14 @@ with tabs[5]:
         export("⬇ Tải báo cáo tuổi nợ",{"Tuoi_no":aging},"Bao_cao_tuoi_no.xlsx","aging_export")
 
 with tabs[6]:
-    st.subheader("Kiểm toán nhanh trước kỳ thuế – Pre-audit")
+    st.subheader("Rà soát dữ liệu trước khi gửi kế toán hoặc làm báo cáo thuế")
+    show_guide(
+        "Dùng khi đã có sổ kế toán và muốn quét nhanh một số lỗi thường gặp trước khi chốt kỳ.",
+        ["Tải sổ Nhật ký chung; nếu có, tải thêm Bảng cân đối phát sinh và bảng kê hóa đơn.", "Nhập số dư đầu kỳ/ngưỡng rà soát nếu kế toán phụ trách đã hướng dẫn; chọn ngày cuối kỳ cần kiểm tra.", "Bấm kiểm tra và mở từng cảnh báo để người có chuyên môn xác minh."],
+        "Danh sách dấu hiệu bất thường như thiếu dữ liệu, số liệu lệch hoặc khoản cần xem lại.",
+        glossary="“Nhật ký chung” là danh sách các nghiệp vụ đã ghi vào sổ. “Bảng cân đối phát sinh” là bảng tổng hợp số phát sinh theo từng tài khoản.",
+        caution="Đây là cảnh báo hỗ trợ, không phải kết luận vi phạm thuế hay xác nhận báo cáo đã đúng."
+    )
     sample_cols = st.columns(3)
     with sample_cols[0]: download_sample_excel("⬇ Nhật ký chung mẫu", "fr05", "sample_fr05_journal", "Nhat_ky_chung")
     with sample_cols[1]: download_sample_excel("⬇ Bảng cân đối mẫu", "fr05", "sample_fr05_tb", "Trial_Balance")
@@ -486,7 +675,7 @@ with tabs[6]:
     opening = st.number_input("Số dư đầu kỳ TK 1111 (VNĐ)",min_value=0.0,step=100000.0)
     cash_threshold = st.number_input("Ngưỡng rà soát thanh toán tiền mặt (VNĐ; 0 = không chạy)",min_value=0,value=0,step=1000000)
     period_end = st.date_input("Ngày kết thúc kỳ kiểm tra",value=date.today())
-    if st.button("🩺 Chạy 6 nhóm kiểm tra",type="primary",disabled=not journal):
+    if st.button("🩺 Kiểm tra dữ liệu kế toán",type="primary",disabled=not journal):
         try:
             j = read_upload(journal,["Ngày hạch toán","Tài khoản Nợ","Tài khoản Có","Số tiền"])
             tb_df = read_upload(tb,["Tài khoản","Tổng phát sinh Nợ","Tổng phát sinh Có"]) if tb else None
@@ -505,7 +694,14 @@ with tabs[6]:
     st.caption("Các quy tắc là cảnh báo sơ bộ, không tự kết luận vi phạm thuế. Ngưỡng/điều kiện thanh toán không dùng tiền mặt phải xét theo văn bản, kỳ và loại thuế áp dụng.")
 
 with tabs[7]:
-    st.subheader("Báo cáo quản trị nhanh cho Giám đốc")
+    st.subheader("Xem nhanh tiền vào, tiền ra và kết quả kinh doanh ước tính")
+    show_guide(
+        "Dùng khi chủ doanh nghiệp hoặc người quản lý muốn xem tình hình thu-chi và công nợ mà không phải tự tổng hợp từng dòng.",
+        ["Tải sao kê thu-chi và nhập số dư đầu kỳ để xem tổng tiền vào, tiền ra.", "Muốn xem lãi/lỗ ước tính, tải thêm sổ chi tiết hoặc Nhật ký chung.", "Có thể tải thêm công nợ phải thu/phải trả để xem các đối tác có số dư lớn."],
+        "Bảng tổng hợp dòng tiền, báo cáo lãi/lỗ ước tính và danh sách công nợ cần chú ý.",
+        glossary="P&L là viết tắt của báo cáo lãi và lỗ. Báo cáo ở đây chỉ là ước tính phục vụ quản trị, không phải báo cáo tài chính đã chốt.",
+        caution="Kết quả phụ thuộc dữ liệu đầu vào và cách phân loại tài khoản; kế toán cần rà soát trước khi dùng."
+    )
     sample_cols = st.columns(4)
     with sample_cols[0]: download_sample_excel("⬇ Sao kê mẫu", "fr06", "sample_fr06_cash", "Sao_ke")
     with sample_cols[1]: download_sample_excel("⬇ Sổ chi tiết mẫu", "fr06", "sample_fr06_gl", "So_chi_tiet")
@@ -513,7 +709,7 @@ with tabs[7]:
     with sample_cols[3]: download_sample_excel("⬇ Phải trả mẫu", "fr06", "sample_fr06_ap", "Phai_tra")
     cash_file = st.file_uploader("Sao kê thu-chi ngày/tháng",["xlsx","xls","csv"],key=upload_key("report_cash"))
     opening = st.number_input("Số dư đầu kỳ tiền gửi/quỹ (VNĐ)",min_value=0.0,step=100000.0,key="report_opening")
-    if st.button("Tổng hợp dòng tiền",disabled=not cash_file):
+    if st.button("Tính tổng tiền vào và tiền ra",disabled=not cash_file):
         try:
             st.session_state["data_cashflow"] = cashflow_summary(read_upload(cash_file,["Số tiền ghi Có","Số tiền ghi Nợ","Tiền vào","Tiền ra"]),opening)
         except Exception as exc:
@@ -569,7 +765,14 @@ with tabs[7]:
                 st.warning(f"Chưa tạo được PDF dashboard: {exc}")
 
 with tabs[8]:
-    st.subheader("Cố vấn nghiệp vụ & pháp lý thuế có kiểm chứng")
+    st.subheader("Hỏi đáp nghiệp vụ và tra cứu căn cứ thuế")
+    show_guide(
+        "Dùng khi cần tìm hiểu một câu hỏi về thuế/kế toán và muốn ứng dụng tìm đoạn văn bản pháp luật đã được nạp vào kho.",
+        ["Nhập câu hỏi cụ thể, ví dụ: chứng từ nào cần lưu cho khoản chi này?", "Bấm tra cứu và đọc câu trả lời cùng phần trích dẫn văn bản ở bên dưới.", "Mở nguồn được trích để kiểm tra điều khoản, ngày hiệu lực và trường hợp áp dụng."],
+        "Câu trả lời dựa trên tài liệu hiện có trong kho, kèm đoạn nguồn để người dùng tự đối chiếu.",
+        glossary="Kho văn bản là tập hợp tài liệu pháp luật do quản trị viên tải lên và xác nhận thông tin hiệu lực.",
+        caution="Nếu kho chưa có văn bản phù hợp, kết quả có thể không đủ căn cứ. Không coi câu trả lời AI là ý kiến tư vấn chính thức."
+    )
     download_sample_bytes("⬇ Tải câu hỏi mẫu", sample_legal_questions(), "Cau_hoi_mau_co_van_thue.txt", "text/plain; charset=utf-8", "sample_fr07_questions")
     st.warning("Chỉ tài liệu có metadata hiệu lực và được người quản trị xác nhận mới được tìm kiếm. Hệ thống không tự xác minh hiệu lực của file tải lên.")
     st.caption("Câu hỏi được gửi tới Gemini API nếu đã cấu hình. Dù hệ thống tự che một số chuỗi định danh, hãy tự bỏ tên khách hàng, số hợp đồng, địa chỉ và dữ liệu mật. Free Tier có thể sử dụng nội dung gửi lên để cải thiện sản phẩm.")
@@ -648,7 +851,12 @@ with tabs[8]:
     st.markdown("- [Luật 09/2026/QH16 – sửa đổi các luật thuế](https://vanban.chinhphu.vn/?docid=218095&pageid=27160&typegroupid=3)")
 
 with tabs[9]:
-    st.subheader("Tài khoản, gói cước & thanh toán VietQR")
+    st.subheader("Tài khoản và gói sử dụng")
+    show_guide(
+        "Dùng khu vực này để đăng nhập, tạo tài khoản, xem gói dịch vụ và quản lý thông tin tài khoản.",
+        ["Đăng nhập hoặc tạo tài khoản theo hướng dẫn trên màn hình.", "Nếu cần nâng cấp, chọn gói sử dụng và làm theo thông tin thanh toán VietQR.", "Chờ hệ thống xác nhận trạng thái thanh toán trước khi sử dụng quyền lợi của gói."],
+        "Trạng thái tài khoản, gói sử dụng và thông tin thanh toán tương ứng."
+    )
     download_sample_excel("⬇ Tải bảng mẫu gói dịch vụ và MST", "fr08", "sample_fr08_plans")
     st.dataframe(pd.DataFrame([
         {"Gói":"Khách vãng lai","Giá":"0 VNĐ","Quyền lợi":"Xem toàn bộ thống kê · tải tối đa 50 dòng đầu mỗi sheet"},
@@ -737,7 +945,14 @@ with tabs[9]:
 
 
 with tabs[10]:
-    st.subheader("AI OCR chứng từ PDF/ảnh & mapping đối chiếu đa nguồn")
+    st.subheader("Dùng AI đọc hóa đơn/UNC và tìm giao dịch thanh toán phù hợp")
+    show_guide(
+        "Dùng khi chứng từ là PDF hoặc ảnh chụp, hoặc khi cần so sánh hóa đơn với nhiều giao dịch ngân hàng.",
+        ["Chỉ đồng ý gửi PDF/ảnh tới Google Gemini khi công ty cho phép; tải chứng từ và có thể tải thêm sao kê ngân hàng.", "Bấm đọc chứng từ, kiểm tra và sửa số hóa đơn, mã số thuế, ngày, số tiền và nội dung giao dịch.", "Bấm tìm giao dịch thanh toán phù hợp, xem từng cặp gợi ý và chỉ xác nhận khi đã soát chứng từ gốc."],
+        "Dữ liệu hóa đơn/giao dịch AI nhận diện và các cặp thanh toán được đề xuất để kế toán kiểm tra.",
+        glossary="UNC là ủy nhiệm chi — chứng từ/lệnh chuyển tiền. Mapping ở đây có nghĩa là ghép một khoản thanh toán với hóa đơn có thể liên quan.",
+        caution="AI có thể đọc sai. Xác nhận trên màn hình chỉ lưu trạng thái trong phiên làm việc, không ghi sổ và không xác nhận pháp lý."
+    )
     st.caption("Đọc hóa đơn, sao kê, ủy nhiệm chi và ảnh chụp nội dung chuyển tiền; chuẩn hóa dữ liệu rồi gợi ý ghép chứng từ.")
     st.warning(
         "Quyền riêng tư: khi chạy OCR, nội dung PDF/ảnh được gửi trực tiếp tới Google Gemini API. "
@@ -764,7 +979,7 @@ with tabs[10]:
         type=["xlsx", "xls", "csv"], key=upload_key("ai_bank_statement")
     )
     if st.button(
-        "🤖 Đọc chứng từ bằng AI",
+        "🤖 Để AI đọc chứng từ",
         type="primary", disabled=not (api_key and consent and ai_files)
     ):
         if len(ai_files) > 15:
@@ -820,7 +1035,7 @@ with tabs[10]:
             st.session_state["ai_transaction_records"] = tx_edited
         st.caption("Các trường có độ tin cậy thấp hoặc bằng chứng OCR không rõ phải được kiểm tra trên chứng từ gốc. AI không tự xác nhận tính hợp lệ pháp lý/chữ ký số.")
         if inv_df is not None and not inv_df.empty and tx_df is not None and not tx_df.empty:
-            if st.button("🔗 Mapping hóa đơn với sao kê/UNC", key="ai_run_mapping"):
+            if st.button("🔗 Tìm giao dịch thanh toán phù hợp", key="ai_run_mapping"):
                 try:
                     invoice_result, mapping_result, transaction_result = map_invoice_payments(
                         st.session_state["ai_invoice_records"],
@@ -930,7 +1145,14 @@ st.caption("Trợ lý Kế toán SME · MVP mở rộng theo SRS v1.0 · Kế to
 
 
 with tabs[11]:
-    st.subheader("Hồ sơ nhập khẩu theo mã LOG & kiểm soát giá vốn")
+    st.subheader("Quản lý hồ sơ từng lô nhập khẩu và tính chi phí hàng về kho")
+    show_guide(
+        "Dùng khi doanh nghiệp nhập máy móc/hàng hóa và cần gom chứng từ, so sánh giá dự kiến với chi phí thực tế theo từng lô LOG.",
+        ["Tải ZIP hồ sơ đã chia thư mục theo mã LOG để kiểm kê chứng từ.", "Tải bảng giá dự kiến, kiểm tra mặt hàng và gán đúng mã LOG; nhập thêm từng khoản chi thực tế.", "Chọn cách phân bổ chi phí, bấm tính và kiểm tra kết quả trước khi tạo bộ hồ sơ bàn giao cho kế toán."],
+        "Danh mục chứng từ theo lô, bảng tính giá vốn và workbook kiểm soát để kế toán rà soát.",
+        glossary="Giá vốn là chi phí hình thành giá trị hàng hóa khi về kho. Phân bổ là chia một khoản chi chung cho các mặt hàng theo tiêu chí đã chọn.",
+        caution="Chỉ đánh dấu khoản chi được tính vào giá vốn sau khi kế toán kiểm tra bản chất chi phí. Workbook bàn giao không phải file import chuẩn của MISA AMIS."
+    )
     st.info(
         "MISA AMIS tiếp tục là phần mềm kế toán chính thức. Phân hệ này chỉ kiểm kê hồ sơ, "
         "đối chiếu và tính giá vốn hỗ trợ; không ghi sổ, không tự tạo bút toán và không cập nhật dữ liệu vào AMIS."
@@ -941,7 +1163,7 @@ with tabs[11]:
         "Tải ZIP hồ sơ nhập khẩu (có thư mục LOG...)", type=["zip"],
         key=upload_key("import_archive")
     )
-    if st.button("📂 Kiểm kê hồ sơ nhập khẩu", type="primary", disabled=not archive_file):
+    if st.button("📂 Sắp xếp hồ sơ theo mã lô", type="primary", disabled=not archive_file):
         try:
             summary, details = analyze_import_archive(archive_file.getvalue())
             st.session_state["import_dossier_summary"] = summary
@@ -1040,7 +1262,7 @@ with tabs[11]:
         )
         if basis == "manual":
             st.caption("Nhập tỷ trọng phân bổ ở cột “Tỷ trọng phân bổ” của bảng mặt hàng; tỷ trọng trong từng lô cần có tổng dương.")
-        if st.button("🧮 Tính giá vốn thực tế theo mã LOG", type="primary"):
+        if st.button("🧮 Tính chi phí thực tế theo lô", type="primary"):
             try:
                 actual, allocation, excluded = allocate_import_costs(
                     st.session_state["import_plan_items"],
@@ -1081,7 +1303,7 @@ with tabs[11]:
         "Bộ Excel tổng hợp chỉ là working paper để kế toán rà soát. "
         "Đây không phải mẫu import chuẩn/native của MISA AMIS."
     )
-    if st.button("📑 Tạo bộ hồ sơ kiểm soát MISA AMIS"):
+    if st.button("📑 Tạo bộ hồ sơ gửi kế toán kiểm tra"):
         package = build_misa_amis_handoff(
             reconciliation=st.session_state.get("ai_register_result"),
             dossier_summary=dossier_summary,
