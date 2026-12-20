@@ -19,6 +19,7 @@ from legal_storage import publish_legal_document, load_published_legal_documents
 from sample_data import sample_workbook, sample_xml_zip, sample_legal_questions
 from reports import management_report_pdf
 from document_ai import extract_document, documents_to_dataframes, normalize_bank_statement, reconcile_invoice_registers, map_invoice_payments
+from business_workflows import (adapt_import_plan, allocate_import_costs, analyze_import_archive, build_misa_amis_handoff, reconcile_invoice_registers_with_suggestions)
 
 st.set_page_config(page_title="Trợ lý Kế toán SME", page_icon="🧾", layout="wide")
 TTL_SECONDS = 600
@@ -162,16 +163,16 @@ with st.sidebar:
         clear_data()
         st.rerun()
 
-tabs = st.tabs(["Tổng quan","01 · Đối soát","02 · Hóa đơn","03 · Xuất dữ liệu","04 · Tuổi nợ","05 · Pre-audit","06 · Báo cáo","07 · Cố vấn thuế","08 · Tài khoản & gói", "09 · AI Chứng từ & Đối chiếu"])
+tabs = st.tabs(["Tổng quan","01 · Đối soát","02 · Hóa đơn","03 · Xuất dữ liệu","04 · Tuổi nợ","05 · Pre-audit","06 · Báo cáo","07 · Cố vấn thuế","08 · Tài khoản & gói", "09 · AI Chứng từ & Đối chiếu", "10 · Nhập khẩu & MISA AMIS"])
 
 with tabs[0]:
     st.subheader("Trung tâm nghiệp vụ kế toán")
     a,b,c,d = st.columns(4)
-    a.metric("Phân hệ","08"); b.metric("Định dạng","XLSX · CSV · XML · ZIP"); c.metric("Lưu sổ sách","Không"); d.metric("Timeout phiên","10 phút")
+    a.metric("Phân hệ","10"); b.metric("Định dạng","XLSX · CSV · XML · ZIP"); c.metric("Sổ kế toán chính thức","MISA AMIS"); d.metric("Timeout phiên","10 phút")
     st.markdown("""
-    **Quy trình:** Đối soát sao kê → kiểm soát hóa đơn và nợ chứng từ → chuẩn hóa và xuất dữ liệu → theo dõi tuổi nợ → pre-audit → báo cáo quản trị.
+    **Quy trình:** Tiếp nhận hồ sơ → đối chiếu hóa đơn/chứng từ → tập hợp chi phí nhập khẩu → chuẩn bị bộ kiểm soát → kế toán kiểm duyệt và thực hiện nghiệp vụ chính thức trên MISA AMIS.
 
-    **Lưu ý:** kết quả tự động là gợi ý. Kế toán phải kiểm tra chứng từ gốc, chế độ kế toán áp dụng và căn cứ pháp lý trước khi ghi sổ/kê khai.
+    **Nguyên tắc hệ thống:** MISA AMIS vẫn là phần mềm kế toán chính thức và nơi ghi sổ. Trợ lý Kế toán chỉ hỗ trợ kiểm soát chứng từ, đối chiếu, tính toán quản trị và chuẩn bị dữ liệu; không tự hạch toán, không ghi sổ hoặc cập nhật ngược vào AMIS.
     """)
     sample = {
         "Sao_ke":pd.DataFrame([{"Ngày giao dịch":"03/11/2026","Số tiền ghi Có":1500000,"Số tiền ghi Nợ":0,"Nội dung giao dịch":"CTY ABC thanh toan HD001"}]),
@@ -180,7 +181,6 @@ with tabs[0]:
     }
     export("⬇ Tải bộ file mẫu dùng thử",sample,"Bo_file_mau_TroLyKeToan.xlsx","demo")
     st.markdown("**Tài liệu tham khảo:**")
-    st.markdown("- [Hướng dẫn nhập khẩu Excel MISA SME 2026](https://helpsme.misa.vn/2026/kb/mot-so-cau-hoi-thuong-gap-lien-quan-den-ngan-hang-va-bao-cao-ngan-hang/)")
     st.markdown("- [Cơ sở dữ liệu quốc gia về văn bản pháp luật](https://vbpl.moj.gov.vn/)")
 
 with tabs[1]:
@@ -292,11 +292,11 @@ with tabs[3]:
                 export("⬇ Dữ liệu trung gian",{"Du_lieu_ke_toan":exports["import"]},"Du_Lieu_Trung_Gian.xlsx","staging_export")
         st.divider()
         st.markdown("**Tạo file theo mẫu import chính thức**")
-        st.caption("MISA yêu cầu từng loại chứng từ dùng một file mẫu riêng. Tải mẫu đúng loại chứng từ trong phần mềm, sau đó đưa vào đây để giữ nguyên tên cột và định dạng.")
+        st.caption("MISA AMIS là hệ thống ghi sổ chính thức. Tải mẫu Excel từ đúng phân hệ/phiên bản AMIS đang sử dụng; công cụ chỉ ánh xạ file theo mẫu được cung cấp để kế toán kiểm tra trước khi import.")
         target = st.selectbox("Loại chứng từ",["thu_tien_gui","chi_tien_gui","chuyen_tien_noi_bo"],format_func=lambda x:{"thu_tien_gui":"Thu tiền gửi","chi_tien_gui":"Chi tiền gửi","chuyen_tien_noi_bo":"Chuyển tiền nội bộ"}[x])
         if target == "chuyen_tien_noi_bo":
             st.caption("Trước khi xuất, sửa Loại chứng từ thành Chuyển tiền nội bộ và điền Tài khoản đi/Tài khoản đến trên từng dòng.")
-        template = st.file_uploader("Tải mẫu Excel import từ MISA/VACOM",["xlsx"],key=upload_key("accounting_template"))
+        template = st.file_uploader("Tải mẫu Excel import từ MISA AMIS",["xlsx"],key=upload_key("accounting_template"))
         default_prefix = {"thu_tien_gui":"PTG","chi_tien_gui":"PCG","chuyen_tien_noi_bo":"CTNB"}[target]
         voucher_prefix = st.text_input("Tiền tố số chứng từ",value=default_prefix)
         voucher_start = st.number_input("Số thứ tự chứng từ bắt đầu (kiểm tra để tránh trùng)",min_value=1,value=1,step=1)
@@ -320,7 +320,7 @@ with tabs[3]:
             if st.session_state.get("result_template_missing"):
                 st.warning("Một số cột mẫu chưa có dữ liệu ánh xạ: "+", ".join(st.session_state["result_template_missing"]))
             export_bytes("⬇ Tải file đã ánh xạ theo mẫu",st.session_state["result_mapped_template"],f"Import_{target}.xlsx","mapped_template_export")
-    st.info("Không tự tuyên bố file trung gian tương thích 100% với mọi phiên bản. Với MISA SME 2026, mỗi loại chứng từ cần đúng file mẫu riêng; kế toán phải kiểm tra trước khi nhập khẩu.")
+    st.info("MISA AMIS vẫn là phần mềm kế toán chính thức. File trung gian không thay thế AMIS; chỉ import theo mẫu xuất từ đúng phân hệ/phiên bản AMIS sau khi kế toán kiểm tra. Không có chức năng tự động ghi sổ hoặc đồng bộ ngược vào AMIS.")
 
 with tabs[4]:
     st.subheader("Quản trị tuổi nợ & tin nhắn nhắc việc")
@@ -764,7 +764,7 @@ with tabs[9]:
         try:
             left_df = read_upload(register_a, ["Số hóa đơn", "Mã số thuế người bán", "Giá trị HHDV"])
             right_df = read_upload(register_b, ["Số hóa đơn", "MST người bán", "Tổng tiền"])
-            register_result, register_counts = reconcile_invoice_registers(
+            register_result, register_counts = reconcile_invoice_registers_with_suggestions(
                 left_df, right_df, int(register_epsilon)
             )
             st.session_state["ai_register_result"] = register_result
@@ -777,15 +777,17 @@ with tabs[9]:
     if register_result is not None:
         st.markdown("**Tổng hợp kết quả đối chiếu**")
         metric_labels = [
-            "Khớp hoàn toàn", "Nghi vấn sai MST/chi nhánh", "Nghi vấn ký hiệu hóa đơn",
-            "Thiếu MST – cần xác minh", "Lệch giá trị", "Thiếu ở danh sách hóa đơn"
+            "Khớp hoàn toàn", "Gợi ý sai số HĐ – cần xác nhận", "Nghi vấn sai MST/chi nhánh",
+            "Nghi vấn ký hiệu hóa đơn", "Thiếu MST – cần xác minh", "Lệch ngày",
+            "Lệch giá trị", "Thiếu ở danh sách hóa đơn", "Chỉ có ở danh sách hóa đơn",
+            "Cần kiểm tra – nhiều ứng viên"
         ]
         cols = st.columns(3)
         for idx, label in enumerate(metric_labels):
             cols[idx % 3].metric(label, int((register_result["Trạng thái"] == label).sum()))
         st.dataframe(register_result, use_container_width=True, hide_index=True)
         if register_counts:
-            st.caption("Số liệu tính trên hóa đơn đã gộp theo số hóa đơn + MST + ký hiệu; không tính từng dòng thuế suất là một hóa đơn.")
+            st.caption("Đã gộp các dòng thuế suất thành hóa đơn. Nhóm “Gợi ý sai số HĐ” chỉ là ứng viên dựa trên MST, ngày và giá trị; không tự ghép hoặc tự sửa số hóa đơn. Kế toán phải kiểm tra chứng từ gốc.")
         export(
             "⬇ Tải kết quả đối chiếu bảng kê",
             {"Doi_chieu": register_result, "Tong_hop": pd.DataFrame(
@@ -796,3 +798,182 @@ with tabs[9]:
 
 st.divider()
 st.caption("Trợ lý Kế toán SME · MVP mở rộng theo SRS v1.0 · Kế toán cần kiểm tra kết quả trước khi ghi sổ/kê khai.")
+
+
+with tabs[10]:
+    st.subheader("Hồ sơ nhập khẩu theo mã LOG & kiểm soát giá vốn")
+    st.info(
+        "MISA AMIS tiếp tục là phần mềm kế toán chính thức. Phân hệ này chỉ kiểm kê hồ sơ, "
+        "đối chiếu và tính giá vốn hỗ trợ; không ghi sổ, không tự tạo bút toán và không cập nhật dữ liệu vào AMIS."
+    )
+
+    st.markdown("#### 1. Kiểm kê hồ sơ ZIP theo mã lô LOG")
+    archive_file = st.file_uploader(
+        "Tải ZIP hồ sơ nhập khẩu (có thư mục LOG...)", type=["zip"],
+        key=upload_key("import_archive")
+    )
+    if st.button("📂 Kiểm kê hồ sơ nhập khẩu", type="primary", disabled=not archive_file):
+        try:
+            summary, details = analyze_import_archive(archive_file.getvalue())
+            st.session_state["import_dossier_summary"] = summary
+            st.session_state["import_dossier_detail"] = details
+            st.success(
+                f"Đã lập danh mục {len(details)} tệp trong "
+                f"{details['Mã lô LOG'].nunique()} nhóm LOG/ngoài LOG. "
+                "Chỉ phân nhóm theo tên tệp và cấu trúc PDF; chưa xác nhận nội dung hay tính hợp lệ chứng từ."
+            )
+        except Exception as exc:
+            st.error(f"Không kiểm kê được ZIP: {exc}")
+
+    dossier_summary = st.session_state.get("import_dossier_summary")
+    dossier_detail = st.session_state.get("import_dossier_detail")
+    if dossier_summary is not None:
+        st.markdown("**Tổng hợp theo lô nhập khẩu**")
+        st.dataframe(dossier_summary, use_container_width=True, hide_index=True)
+        st.markdown("**Danh mục chứng từ trong ZIP**")
+        st.dataframe(dossier_detail, use_container_width=True, hide_index=True)
+        st.caption(
+            "PDF được kiểm tra cấu trúc và lớp text ở tối đa 2 trang đầu. "
+            "Không OCR, không gửi hồ sơ lên Gemini và không tải chứng từ lên máy chủ."
+        )
+
+    st.divider()
+    st.markdown("#### 2. Tiếp nhận bảng dự kiến giá nhập")
+    st.caption(
+        "Hỗ trợ cấu trúc bảng Zhelu: mặt hàng, số lượng, giá vốn hàng mua, "
+        "giá vốn gồm phí về đến kho, phí dịch vụ hải quan dự kiến, đơn giá VND/USD và tỷ giá."
+    )
+    plan_file = st.file_uploader(
+        "Tải bảng Excel dự kiến giá nhập", type=["xlsx", "xls"],
+        key=upload_key("import_plan")
+    )
+    if st.button("Đọc bảng dự kiến giá nhập", disabled=not plan_file):
+        try:
+            source = read_upload(
+                plan_file,
+                ["Mặt hàng", "Số lượng", "Giá vốn hàng mua", "Giá vốn gồm phí về đến kho"]
+            )
+            plan, notes = adapt_import_plan(source)
+            st.session_state["import_plan_items"] = plan
+            st.session_state["import_plan_notes"] = notes
+            st.session_state.pop("import_cost_result", None)
+            st.success(f"Đã nhận diện {len(plan)} dòng mặt hàng. Mã LOG để trống cần được gán thủ công.")
+        except Exception as exc:
+            st.error(f"Không đọc được bảng giá nhập: {exc}")
+
+    plan_items = st.session_state.get("import_plan_items")
+    if plan_items is not None:
+        for note in st.session_state.get("import_plan_notes", []):
+            st.warning(note)
+        st.caption("Kế toán/XNK gán mã LOG đúng cho từng mặt hàng trước khi phân bổ chi phí.")
+        edited_items = st.data_editor(
+            plan_items, use_container_width=True, hide_index=True,
+            num_rows="dynamic", key="import_plan_editor"
+        )
+        st.session_state["import_plan_items"] = edited_items
+
+        st.markdown("#### 3. Nhập chi phí thực tế theo lô LOG")
+        st.caption(
+            "Mỗi khoản chi phải được gắn đúng mã LOG. Chỉ tick “Tính vào giá vốn” "
+            "sau khi kế toán đã kiểm tra bản chất chi phí và căn cứ kế toán/thuế. "
+            "VAT đầu vào không được tự động cộng vào giá vốn."
+        )
+        default_costs = pd.DataFrame([{
+            "Mã lô LOG": "", "Loại chi phí": "", "Số tiền (VNĐ)": 0,
+            "Tính vào giá vốn": False
+        }])
+        if "import_cost_inputs" not in st.session_state:
+            st.session_state["import_cost_inputs"] = default_costs
+        edited_costs = st.data_editor(
+            st.session_state["import_cost_inputs"], use_container_width=True,
+            hide_index=True, num_rows="dynamic", key="import_cost_editor",
+            column_config={
+                "Tính vào giá vốn": st.column_config.CheckboxColumn(
+                    "Tính vào giá vốn",
+                    help="Chỉ chọn sau khi kế toán xác nhận khoản chi được tính vào giá gốc hàng tồn kho."
+                ),
+                "Số tiền (VNĐ)": st.column_config.NumberColumn(
+                    "Số tiền (VNĐ)", min_value=0, step=1000, format="%d"
+                ),
+            }
+        )
+        st.session_state["import_cost_inputs"] = edited_costs
+        basis = st.selectbox(
+            "Phương pháp phân bổ chi phí",
+            options=["value", "quantity", "equal", "manual"],
+            format_func=lambda value: {
+                "value": "Theo giá trị hàng mua",
+                "quantity": "Theo số lượng",
+                "equal": "Chia đều",
+                "manual": "Theo tỷ trọng kế toán nhập",
+            }[value],
+            key="import_cost_basis"
+        )
+        if basis == "manual":
+            st.caption("Nhập tỷ trọng phân bổ ở cột “Tỷ trọng phân bổ” của bảng mặt hàng; tỷ trọng trong từng lô cần có tổng dương.")
+        if st.button("🧮 Tính giá vốn thực tế theo mã LOG", type="primary"):
+            try:
+                actual, allocation, excluded = allocate_import_costs(
+                    st.session_state["import_plan_items"],
+                    st.session_state["import_cost_inputs"],
+                    basis=basis,
+                )
+                st.session_state["import_cost_result"] = actual
+                st.session_state["import_cost_detail"] = allocation
+                st.session_state["import_cost_excluded"] = excluded
+                st.success("Đã tính bảng giá vốn hỗ trợ. Chưa có bút toán nào được tạo hoặc ghi vào MISA AMIS.")
+            except Exception as exc:
+                st.error(f"Không tính được giá vốn: {exc}")
+
+    item_costs = st.session_state.get("import_cost_result")
+    cost_allocations = st.session_state.get("import_cost_detail")
+    excluded_costs = st.session_state.get("import_cost_excluded")
+    if item_costs is not None:
+        st.markdown("**Giá vốn thực tế theo mặt hàng**")
+        st.dataframe(item_costs, use_container_width=True, hide_index=True)
+        st.markdown("**Chi tiết phân bổ chi phí**")
+        st.dataframe(cost_allocations, use_container_width=True, hide_index=True)
+        if excluded_costs is not None and not excluded_costs.empty:
+            st.warning("Có khoản chi phí chưa đưa vào giá vốn; kế toán kiểm tra danh sách dưới đây.")
+            st.dataframe(excluded_costs, use_container_width=True, hide_index=True)
+        export(
+            "⬇ Tải bảng tính giá vốn để kế toán rà soát",
+            {
+                "Gia_von_hang": item_costs,
+                "Chi_tiet_phan_bo": cost_allocations,
+                "Chua_phan_bo": excluded_costs if excluded_costs is not None else pd.DataFrame(),
+            },
+            "Bang_tinh_gia_von_nhap_khau.xlsx", "import_cost_export"
+        )
+
+    st.divider()
+    st.markdown("#### 4. Bộ hồ sơ kiểm soát trước khi xử lý trên MISA AMIS")
+    st.caption(
+        "Bộ Excel tổng hợp chỉ là working paper để kế toán rà soát. "
+        "Đây không phải mẫu import chuẩn/native của MISA AMIS."
+    )
+    if st.button("📑 Tạo bộ hồ sơ kiểm soát MISA AMIS"):
+        package = build_misa_amis_handoff(
+            reconciliation=st.session_state.get("ai_register_result"),
+            dossier_summary=dossier_summary,
+            dossier_detail=dossier_detail,
+            item_costs=item_costs,
+            cost_allocations=cost_allocations,
+            excluded_costs=excluded_costs,
+        )
+        st.session_state["misa_amis_handoff"] = package
+    handoff = st.session_state.get("misa_amis_handoff")
+    if handoff:
+        st.dataframe(handoff["Kiem_soat"], use_container_width=True, hide_index=True)
+        export(
+            "⬇ Tải bộ hồ sơ kiểm soát trước khi nhập MISA AMIS",
+            handoff,
+            "Ho_so_kiem_soat_truoc_MISA_AMIS.xlsx", "misa_amis_handoff_export"
+        )
+        st.warning(
+            "Không import trực tiếp workbook này vào AMIS. Hãy dùng mẫu import lấy từ đúng phân hệ/phiên bản MISA AMIS, "
+            "đối chiếu lại mã đối tượng, mã hàng, tài khoản, thuế và kỳ hạch toán rồi kế toán tự thực hiện import/ghi sổ."
+        )
+
+st.divider()
+st.caption("Trợ lý Kế toán SME · Công cụ hỗ trợ kiểm soát nghiệp vụ; MISA AMIS là hệ thống kế toán chính thức. Kế toán xác nhận trước khi import/ghi sổ.")
