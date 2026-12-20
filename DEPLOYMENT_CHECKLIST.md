@@ -16,6 +16,9 @@
 - [ ] Cấu hình GEMINI_API_KEY và GEMINI_MODEL=gemini-3.5-flash-lite cho FR-09; không ghi khóa vào repo.
 - [ ] Dùng cùng GEMINI_API_KEY/GEMINI_MODEL cho OCR và Cố vấn pháp lý RAG; không cần OpenAI API key.
 - [ ] Kiểm thử OCR PDF có text, PDF scan, ảnh hóa đơn, sao kê, UNC và ảnh chụp chuyển tiền; kiểm tra cả trang nhiều dòng giao dịch.
+- [ ] Kiểm thử FR-11: kéo thả nhiều định dạng trong một lượt, mở ZIP theo mã LOG, phát hiện file trùng trong cùng LOG, đọc XML/Excel cục bộ và chuẩn hóa sao kê.
+- [ ] Xác nhận OCR chỉ chạy khi người dùng đồng ý; kiểm tra giới hạn 15 PDF/ảnh mỗi lượt, 25 MB mỗi tệp, 100 MB tổng lô.
+- [ ] Kiểm tra các trường độ tin cậy thấp/thiếu có thể sửa trong lưới trước khi xuất Excel; mapping chỉ là gợi ý, không tự ghi sổ.
 - [ ] Xác nhận cảnh báo đồng ý gửi dữ liệu cho Google Gemini API; kiểm tra ứng dụng gửi inline, không tạo Gemini Files API record, không ghi chứng từ xuống ổ đĩa.
 - [ ] Trước khi dùng Free Tier với chứng từ thật, pháp chế/đơn vị quản lý dữ liệu phải chấp thuận điều khoản dữ liệu của Google; Free Tier có thể dùng nội dung gửi lên để cải thiện sản phẩm.
 - [ ] Kiểm thử mapping 1-1, thanh toán một phần, thanh toán gộp 1-N, MST chi nhánh -002/-003, số hóa đơn có số 0 đầu và nhiều ứng viên trùng tiền.
@@ -62,4 +65,4 @@
 - [ ] Có kế toán và pháp chế xác nhận các quy tắc trước khi đưa vào vận hành.
 
 ## Cấu hình chưa thể điền thay chủ hệ thống
-Các giá trị cần cung cấp từ chủ tài khoản/tổ chức: Supabase project credentials, UUID quản trị, tài khoản ngân hàng nhận tiền, SePay webhook secret, URL Streamlit và mẫu import MISA/VACOM thực tế. Không đưa các secret này vào GitHub.
+Các giá trị cần cung cấp từ chủ tài khoản/tổ chức: Supabase project credentials, UUID quản trị, tài khoản ngân hàng nhận tiền, SePay webhook secret, URL Streamlit và mẫu import MISA AMIS thực tế theo từng phân hệ. Không đưa các secret này vào GitHub.
