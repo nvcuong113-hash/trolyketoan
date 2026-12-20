@@ -122,6 +122,152 @@ div[data-baseweb="input"] > div, div[data-baseweb="select"] > div,
   .guide-grid { grid-template-columns: 1fr; }
   .welcome-title { font-size: 1.18rem; }
 }
+/* High-contrast controls: override theme-derived colors on all interactive controls. */
+[data-testid="stBaseButton-primary"], button[kind="primary"],
+[data-testid="stFormSubmitButton"] button {
+  background: #08764d !important; color: #ffffff !important;
+  border: 1px solid #08764d !important; font-weight: 750 !important;
+}
+[data-testid="stBaseButton-primary"] *, button[kind="primary"] *,
+[data-testid="stFormSubmitButton"] button * { color: #ffffff !important; }
+/* Primary action buttons are more specific than the general sidebar/button rules below. */
+[data-testid="stButton"] [data-testid="stBaseButton-primary"],
+[data-testid="stButton"] button[kind="primary"],
+[data-testid="stFormSubmitButton"] button {
+  background: #08764d !important; color: #ffffff !important;
+  border: 1px solid #08764d !important;
+}
+[data-testid="stButton"] [data-testid="stBaseButton-primary"] *,
+[data-testid="stButton"] button[kind="primary"] *,
+[data-testid="stFormSubmitButton"] button * { color: #ffffff !important; }
+[data-testid="stButton"] [data-testid="stBaseButton-primary"]:hover,
+[data-testid="stButton"] button[kind="primary"]:hover {
+  background: #075b3c !important; border-color: #075b3c !important;
+}
+[data-testid="stBaseButton-primary"]:hover, button[kind="primary"]:hover,
+[data-testid="stFormSubmitButton"] button:hover {
+  background: #075b3c !important; border-color: #075b3c !important;
+}
+[data-testid="stBaseButton-primary"]:disabled, button[kind="primary"]:disabled {
+  background: #91aa9d !important; border-color: #91aa9d !important;
+  color: #ffffff !important; opacity: 1 !important;
+}
+[data-testid="stBaseButton-secondary"], button[kind="secondary"],
+[data-testid="stButton"] button, [data-testid="stDownloadButton"] button {
+  background: #ffffff !important; color: #174a37 !important;
+  border: 1px solid #b9d0c4 !important; font-weight: 680 !important;
+}
+[data-testid="stBaseButton-secondary"] *, button[kind="secondary"] *,
+[data-testid="stButton"] button *, [data-testid="stDownloadButton"] button * {
+  color: #174a37 !important;
+}
+[data-testid="stBaseButton-secondary"]:hover, [data-testid="stButton"] button:hover,
+[data-testid="stDownloadButton"] button:hover {
+  background: #eaf5ef !important; color: #075b3c !important; border-color: #78ae92 !important;
+}
+[data-testid="stFileUploader"] button {
+  background: #ffffff !important; color: #14553e !important;
+  border: 1px solid #9dbfac !important; border-radius: 9px !important;
+}
+[data-testid="stFileUploader"] button * { color: #14553e !important; }
+[data-testid="stFileUploader"] section,
+[data-testid="stFileUploader"] section * { color: #405b50 !important; }
+[data-testid="stFileUploader"] small { color: #667b70 !important; }
+[data-testid="stAlert"] {
+  background: #eef5f8 !important; color: #25485a !important;
+  border: 1px solid #d4e2e9 !important; border-radius: 12px !important;
+}
+[data-testid="stAlert"] *, [data-testid="stAlert"] p,
+[data-testid="stAlert"] [data-testid="stMarkdownContainer"] {
+  color: #25485a !important;
+}
+[data-testid="stSidebar"] { min-width: 270px; max-width: 300px; }
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {
+  color: #536b60 !important;
+}
+[data-testid="stSidebar"] [data-testid="stAlert"] {
+  background: #e6f3ec !important; border-color: #c8e1d1 !important;
+}
+[data-testid="stSidebar"] [data-testid="stAlert"] * { color: #24513d !important; }
+[data-testid="stSidebar"] [data-testid="stCheckbox"] label,
+[data-testid="stSidebar"] [data-testid="stCheckbox"] label * { color: #29473a !important; }
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] {
+  display: flex; flex-direction: column; gap: 6px;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label {
+  background: #f8fbf9; border: 1px solid #dbe8e0; border-radius: 10px;
+  padding: 9px 11px; min-height: 42px; margin: 0;
+  transition: background .15s ease, border-color .15s ease;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label:hover {
+  background: #edf7f1; border-color: #9bc6ad;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) {
+  background: #e2f2e8; border: 1px solid #75b395;
+  box-shadow: inset 3px 0 #08764d;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label span,
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label p {
+  color: #284c3b !important; font-weight: 650 !important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] input { accent-color: #08764d; }
+.guide-card {
+  margin: 0 0 1.15rem; padding: 17px 18px 16px; background: #ffffff;
+  border: 1px solid #dce8e2; border-left: 4px solid #159466; border-radius: 14px;
+  box-shadow: 0 3px 10px rgba(21,48,64,.035);
+}
+.guide-kicker { color: #08764d; font-size: .72rem; font-weight: 850; letter-spacing: .09em; margin-bottom: 6px; }
+.guide-purpose { color: #203b4a; font-size: .98rem; font-weight: 680; line-height: 1.5; margin-bottom: 14px; }
+.guide-visual-flow { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.guide-visual-step {
+  position: relative; min-width: 0; background: #f8fbf9; border: 1px solid #e0ebe4;
+  border-radius: 13px; padding: 13px 14px 14px;
+}
+.guide-visual-top { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.guide-visual-icon {
+  width: 54px; height: 54px; flex: 0 0 54px; display: grid; place-items: center;
+  border-radius: 14px; background: #e6f4eb; border: 1px solid #d0e8d9;
+}
+.guide-visual-icon svg { width: 43px; height: 43px; display: block; }
+.guide-visual-number { color: #08764d; font-size: .73rem; font-weight: 850; letter-spacing: .06em; }
+.guide-visual-title { color: #213f32; font-weight: 760; line-height: 1.3; }
+.guide-visual-copy { color: #4b6257; font-size: .88rem; line-height: 1.5; overflow-wrap: anywhere; }
+.guide-result {
+  margin-top: 12px; display: flex; align-items: flex-start; gap: 10px;
+  background: #edf7f1; border: 1px solid #d8eade; border-radius: 11px;
+  padding: 11px 13px; color: #285543; line-height: 1.5;
+}
+.guide-result strong { color: #17573a; white-space: nowrap; }
+.guide-foot {
+  color: #66532c; background: #fff8e8; border: 1px solid #f0e4bf;
+  border-radius: 9px; padding: 9px 11px; margin-top: 9px; font-size: .86rem; line-height: 1.5;
+}
+.guide-foot strong { color: #604919; }
+.welcome-card {
+  margin: .25rem 0 1.1rem; padding: 19px 21px; border-radius: 16px;
+  background: linear-gradient(115deg,#e8f4ee 0%,#f8fbf9 58%,#edf5f8 100%);
+  border: 1px solid #d6e7dd; box-shadow: 0 3px 12px rgba(21,48,64,.035);
+}
+.welcome-eyebrow { color: #08764d; font-size: .75rem; font-weight: 850; letter-spacing: .1em; }
+.welcome-title { color: #183c32; font-size: 1.32rem; line-height: 1.35; font-weight: 800; margin: 4px 0 5px; }
+.welcome-copy { color: #526a62; font-size: .94rem; margin: 0 0 13px; }
+.welcome-flow { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.welcome-step {
+  display: flex; align-items: center; gap: 9px; background: rgba(255,255,255,.9);
+  color: #245744; border: 1px solid #d1e4d8; border-radius: 12px; padding: 9px 11px;
+  font-size: .87rem; font-weight: 750;
+}
+.welcome-step .step-num {
+  display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px;
+  border-radius: 50%; background: #08764d; color: #fff; font-weight: 800;
+}
+@media (max-width: 900px) {
+  .guide-visual-flow { grid-template-columns: 1fr; }
+  .welcome-flow { grid-template-columns: 1fr; }
+  [data-testid="stSidebar"] { min-width: 245px; }
+}
 </style>
 """, unsafe_allow_html=True)
 TTL_SECONDS = 600
@@ -207,29 +353,55 @@ def export_bytes(label, data, filename, key):
         on_click=clear_data if st.session_state.get("clear_after_download", True) else None)
 
 def show_guide(purpose, steps, result, glossary=None, caution=None):
-    """Plain-language instructions for staff who are not accounting specialists."""
-    step_html = "".join(f"<li>{html_escape(str(step))}</li>" for step in steps)
+    """Visual, plain-language workflow guide for non-specialist staff."""
+    icon_svg = [
+        """<svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M17 8h22l9 9v36a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4Z" fill="#fff" stroke="#16764e" stroke-width="2.8"/>
+          <path d="M39 8v11h10M21 29h22M21 37h16" fill="none" stroke="#16764e" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M32 47h18m-6-6 6 6-6 6" fill="none" stroke="#e28a27" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>""",
+        """<svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="9" y="8" width="35" height="47" rx="5" fill="#fff" stroke="#16764e" stroke-width="2.8"/>
+          <path d="M17 20h18M17 28h12M17 37h9" fill="none" stroke="#8aa99a" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="43" cy="42" r="11" fill="#eaf5ef" stroke="#16764e" stroke-width="2.8"/>
+          <path d="m51 50 7 7" stroke="#e28a27" stroke-width="4" stroke-linecap="round"/>
+          <path d="m38 42 4 4 7-8" fill="none" stroke="#16764e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>""",
+        """<svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M8 21h19l5 6h24v25a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V21Z" fill="#fff" stroke="#16764e" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M32 8v26m-9-9 9 9 9-9" fill="none" stroke="#e28a27" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>""",
+    ]
+    step_titles = ["Đưa dữ liệu vào", "Kiểm tra thông tin", "Nhận kết quả"]
+    cards = []
+    for index, step in enumerate(steps[:3]):
+        cards.append(
+            f'<div class="guide-visual-step">'
+            f'<div class="guide-visual-top">'
+            f'<div class="guide-visual-icon">{icon_svg[index]}</div>'
+            f'<div><div class="guide-visual-number">BƯỚC 0{index + 1}</div>'
+            f'<div class="guide-visual-title">{html_escape(step_titles[index])}</div></div>'
+            f'</div><div class="guide-visual-copy">{html_escape(str(step))}</div></div>'
+        )
+    cards_html = "".join(cards)
+    result_html = (
+        f'<div class="guide-result"><strong>BẠN SẼ NHẬN ĐƯỢC</strong>'
+        f'<span>{html_escape(str(result))}</span></div>'
+    )
     glossary_html = (
-        f'<div class="guide-foot"><strong>Giải thích dễ hiểu:</strong> {html_escape(glossary)}</div>'
+        f'<div class="guide-foot"><strong>Giải thích dễ hiểu:</strong> {html_escape(str(glossary))}</div>'
         if glossary else ""
     )
     caution_html = (
-        f'<div class="guide-foot"><strong>Lưu ý:</strong> {html_escape(caution)}</div>'
+        f'<div class="guide-foot"><strong>Lưu ý:</strong> {html_escape(str(caution))}</div>'
         if caution else ""
     )
     st.markdown(
-        f"""
-        <div class="guide-card">
-          <div class="guide-kicker">HƯỚNG DẪN NHANH · KHÔNG CẦN BIẾT SÂU VỀ KẾ TOÁN</div>
-          <div class="guide-purpose">{html_escape(purpose)}</div>
-          <div class="guide-grid">
-            <div><div class="guide-label">Bạn làm theo các bước này</div><ol>{step_html}</ol></div>
-            <div class="guide-result"><div class="guide-label">Bạn sẽ nhận được</div>{html_escape(result)}</div>
-          </div>
-          {glossary_html}
-          {caution_html}
-        </div>
-        """,
+        f'<div class="guide-card">'
+        f'<div class="guide-kicker">HƯỚNG DẪN BẰNG HÌNH ẢNH · LÀM THEO 3 BƯỚC</div>'
+        f'<div class="guide-purpose">{html_escape(str(purpose))}</div>'
+        f'<div class="guide-visual-flow">{cards_html}</div>'
+        f'{result_html}{glossary_html}{caution_html}</div>',
         unsafe_allow_html=True,
     )
 
@@ -282,10 +454,9 @@ st.markdown("""
   <div class="welcome-title">Bạn không cần giỏi kế toán để sử dụng các bước hỗ trợ</div>
   <div class="welcome-copy">Hãy đưa chứng từ vào, xem ứng dụng đọc được gì, kiểm tra những chỗ được đánh dấu và tải kết quả để kế toán phụ trách duyệt.</div>
   <div class="welcome-flow">
-    <span class="welcome-step">1 · Tải chứng từ</span>
-    <span class="welcome-step">2 · Kiểm tra kết quả</span>
-    <span class="welcome-step">3 · Tải file bàn giao</span>
-    <span class="welcome-step">MISA AMIS vẫn là nơi ghi sổ chính thức</span>
+    <div class="welcome-step"><span class="step-num">1</span><span>Tải chứng từ</span></div>
+    <div class="welcome-step"><span class="step-num">2</span><span>Kiểm tra kết quả</span></div>
+    <div class="welcome-step"><span class="step-num">3</span><span>Tải file bàn giao</span></div>
   </div>
 </div>
 """, unsafe_allow_html=True)
@@ -297,7 +468,32 @@ elif current_user:
 else:
     st.info("Bạn đang dùng chế độ khách. Có thể xử lý dữ liệu thử và tải tối đa 50 dòng mỗi sheet.")
 
+NAV_ITEMS = [
+    "📥  Bắt đầu & tải chứng từ",
+    "🏠  Tổng quan",
+    "💳  Tiền vào & đối soát",
+    "🧾  Hóa đơn & chứng từ",
+    "📤  Chuẩn bị MISA AMIS",
+    "⏰  Theo dõi công nợ",
+    "🩺  Kiểm tra dữ liệu",
+    "📊  Báo cáo",
+    "⚖️  Hỏi đáp thuế",
+    "👤  Tài khoản",
+    "🤖  AI đọc chứng từ",
+    "🚢  Hồ sơ nhập khẩu",
+]
+
 with st.sidebar:
+    st.markdown("### 🧾 Trợ lý Kế toán")
+    st.caption("MENU CHỨC NĂNG")
+    selected_section = st.radio(
+        "Chọn khu vực làm việc",
+        options=NAV_ITEMS,
+        index=0,
+        label_visibility="collapsed",
+        key="main_navigation",
+    )
+    st.divider()
     st.markdown("### Không gian làm việc")
     st.info("Tệp kế toán chỉ xử lý tạm trong bộ nhớ phiên; không ghi sổ kế toán vào database.")
     st.caption("Phiên tạm tự kiểm tra timeout sau 10 phút không hoạt động.")
@@ -306,9 +502,7 @@ with st.sidebar:
         clear_data()
         st.rerun()
 
-tabs = st.tabs(["Bắt đầu · Tải chứng từ","Tổng quan","Tiền vào · Đối soát","Hóa đơn · Chứng từ","Chuẩn bị MISA AMIS","Nhắc công nợ","Kiểm tra dữ liệu","Báo cáo","Hỏi đáp thuế","Tài khoản","AI đọc chứng từ","Hồ sơ nhập khẩu"])
-
-with tabs[0]:
+if selected_section == NAV_ITEMS[0]:
     st.subheader("Bắt đầu: tải chứng từ và đọc tự động")
     show_guide(
         "Dùng chức năng này khi bạn có nhiều hóa đơn, sao kê hoặc hồ sơ giấy tờ và muốn đưa vào ứng dụng chỉ bằng một lần tải.",
@@ -317,10 +511,7 @@ with tabs[0]:
         glossary="OCR là công nghệ máy đọc chữ từ ảnh/PDF. LOG là mã để gom chứng từ của một lô nhập khẩu.",
         caution="AI có thể đọc sai chữ hoặc số. Luôn mở chứng từ gốc để kiểm tra; chức năng này không tự ghi sổ."
     )
-    st.caption(
-        "Kéo thả nhiều tệp hoặc một ZIP hồ sơ vào cùng một vùng. XML và Excel được đọc cục bộ; "
-        "PDF/ảnh mới được gửi OCR khi người dùng xác nhận. Hệ thống tự nhận diện sơ bộ theo nội dung/tên file và gom theo mã LOG."
-    )
+    st.caption("Tải nhiều tệp cùng lúc hoặc một ZIP. Ứng dụng tự phân loại sơ bộ và gom chứng từ theo mã lô LOG.")
     api_key = get_setting("GEMINI_API_KEY", "")
     model_name = get_setting("GEMINI_MODEL", "gemini-3.5-flash-lite")
     intake_uploads = st.file_uploader(
@@ -443,7 +634,7 @@ with tabs[0]:
         )
 
 
-with tabs[1]:
+if selected_section == NAV_ITEMS[1]:
     st.subheader("Tổng quan: nên làm theo thứ tự nào?")
     show_guide(
         "Đây là trang dành cho người mới. Hãy xử lý chứng từ trước, sau đó mới đối chiếu và chuẩn bị dữ liệu bàn giao cho kế toán.",
@@ -467,7 +658,7 @@ with tabs[1]:
     st.markdown("**Tài liệu tham khảo:**")
     st.markdown("- [Cơ sở dữ liệu quốc gia về văn bản pháp luật](https://vbpl.moj.gov.vn/)")
 
-with tabs[2]:
+if selected_section == NAV_ITEMS[2]:
     st.subheader("So sánh tiền ngân hàng nhận với công nợ khách hàng")
     show_guide(
         "Dùng khi công ty nhận tiền khách hàng và cần biết khoản tiền đó có thể tương ứng với hóa đơn nào.",
@@ -482,8 +673,14 @@ with tabs[2]:
     left,right = st.columns(2)
     bank = left.file_uploader("1. Sao kê ngân hàng",["xlsx","xls","csv"],key=upload_key("bank"))
     ar = right.file_uploader("2. Danh sách công nợ phải thu",["xlsx","xls","csv"],key=upload_key("ar"))
-    threshold = st.slider("Ngưỡng khớp từ khóa đối tác",0.60,1.00,0.80,0.01)
-    epsilon = st.number_input("Sai số ghép hóa đơn (VNĐ)",0,100000,1000,100)
+    threshold = st.slider(
+        "Mức độ giống tên khách hàng", 0.60, 1.00, 0.80, 0.01,
+        help="Mức càng cao thì tên trong sao kê phải càng giống tên trong danh sách công nợ mới được gợi ý ghép."
+    )
+    epsilon = st.number_input(
+        "Chênh lệch số tiền cho phép (VNĐ)", 0, 100000, 1000, 100,
+        help="Ví dụ đặt 1.000 đồng nghĩa là khoản tiền có thể lệch tối đa 1.000 đồng khi hệ thống tìm hóa đơn phù hợp."
+    )
     if st.button("🔎 So sánh sao kê với công nợ",type="primary",disabled=not(bank and ar)):
         try:
             bank_df = read_upload(bank,["Ngày giao dịch","Số tiền ghi Có","Nội dung giao dịch"])
@@ -513,7 +710,7 @@ with tabs[2]:
                 st.dataframe(outgoing[outgoing["Tiền chi"]>0],use_container_width=True,hide_index=True)
                 st.caption("Định khoản chỉ là gợi ý theo từ khóa; chưa tự xác định VAT hoặc đối tượng hạch toán.")
 
-with tabs[3]:
+if selected_section == NAV_ITEMS[3]:
     st.subheader("Kiểm tra hóa đơn và tìm khoản chi còn thiếu chứng từ")
     show_guide(
         "Dùng khi bạn muốn xem hóa đơn điện tử có thông tin cơ bản phù hợp không và khoản tiền đã chi có tìm được hóa đơn đi kèm không.",
@@ -559,7 +756,7 @@ with tabs[3]:
         export("⬇ Tải báo cáo hóa đơn và nợ chứng từ",{"Hoa_don":invoices,"No_chung_tu":missing},"Bao_cao_hoa_don_no_chung_tu.xlsx","invoice_export")
     st.warning("Parser kiểm tra trường dữ liệu và dấu hiệu có cấu trúc chữ ký; chưa xác thực mật mã chữ ký số hoặc tra cứu trạng thái hóa đơn tại cơ quan Thuế.")
 
-with tabs[4]:
+if selected_section == NAV_ITEMS[4]:
     st.subheader("Chuẩn bị dữ liệu để kế toán kiểm tra và đưa vào MISA AMIS")
     show_guide(
         "Dùng khi bạn đã có dữ liệu thu-chi hoặc kết quả đối chiếu và muốn sắp xếp thành file dễ kiểm tra, hoặc chuẩn bị theo mẫu Excel của MISA AMIS.",
@@ -627,7 +824,7 @@ with tabs[4]:
             export_bytes("⬇ Tải file đã ánh xạ theo mẫu",st.session_state["result_mapped_template"],f"Import_{target}.xlsx","mapped_template_export")
     st.info("MISA AMIS vẫn là phần mềm kế toán chính thức. File trung gian không thay thế AMIS; chỉ import theo mẫu xuất từ đúng phân hệ/phiên bản AMIS sau khi kế toán kiểm tra. Không có chức năng tự động ghi sổ hoặc đồng bộ ngược vào AMIS.")
 
-with tabs[5]:
+if selected_section == NAV_ITEMS[5]:
     st.subheader("Theo dõi khoản khách hàng còn nợ và khoản sắp đến hạn")
     show_guide(
         "Dùng khi công ty muốn biết khách hàng nào sắp đến hạn trả tiền, ai đang trả chậm hoặc khoản nào cần nhắc.",
@@ -656,7 +853,7 @@ with tabs[5]:
                 st.text_area("Tin nhắn nhắc nhân viên hoàn ứng",row["Tin nhắn nhắc hoàn ứng"],key=f"staff_{i}")
         export("⬇ Tải báo cáo tuổi nợ",{"Tuoi_no":aging},"Bao_cao_tuoi_no.xlsx","aging_export")
 
-with tabs[6]:
+if selected_section == NAV_ITEMS[6]:
     st.subheader("Rà soát dữ liệu trước khi gửi kế toán hoặc làm báo cáo thuế")
     show_guide(
         "Dùng khi đã có sổ kế toán và muốn quét nhanh một số lỗi thường gặp trước khi chốt kỳ.",
@@ -672,9 +869,15 @@ with tabs[6]:
     journal = st.file_uploader("Sổ Nhật ký chung",["xlsx","xls","csv"],key=upload_key("journal"))
     tb = st.file_uploader("Bảng cân đối phát sinh / Trial Balance",["xlsx","xls","csv"],key=upload_key("trial_balance"))
     register = st.file_uploader("Bảng kê hóa đơn mua vào/bán ra",["xlsx","xls","csv"],key=upload_key("register"))
-    opening = st.number_input("Số dư đầu kỳ TK 1111 (VNĐ)",min_value=0.0,step=100000.0)
-    cash_threshold = st.number_input("Ngưỡng rà soát thanh toán tiền mặt (VNĐ; 0 = không chạy)",min_value=0,value=0,step=1000000)
-    period_end = st.date_input("Ngày kết thúc kỳ kiểm tra",value=date.today())
+    opening = st.number_input(
+        "Số tiền mặt còn lại đầu kỳ (VNĐ)", min_value=0.0, step=100000.0,
+        help="Nhập số dư tiền mặt đầu kỳ theo sổ kế toán. Hãy hỏi kế toán phụ trách nếu chưa rõ số liệu."
+    )
+    cash_threshold = st.number_input(
+        "Mức tiền mặt cần đưa vào danh sách rà soát (VNĐ)", min_value=0, value=0, step=1000000,
+        help="Để 0 nếu chưa được giao ngưỡng cụ thể. Đây chỉ là tiêu chí lọc để kiểm tra thêm, không tự kết luận vi phạm."
+    )
+    period_end = st.date_input("Ngày cuối cùng cần kiểm tra", value=date.today(), help="Chọn ngày kết thúc tháng/quý mà bạn muốn rà soát.")
     if st.button("🩺 Kiểm tra dữ liệu kế toán",type="primary",disabled=not journal):
         try:
             j = read_upload(journal,["Ngày hạch toán","Tài khoản Nợ","Tài khoản Có","Số tiền"])
@@ -693,7 +896,7 @@ with tabs[6]:
         export("⬇ Tải báo cáo Pre-audit",{"Canh_bao":audit},"Bao_cao_Pre_Audit.xlsx","audit_export")
     st.caption("Các quy tắc là cảnh báo sơ bộ, không tự kết luận vi phạm thuế. Ngưỡng/điều kiện thanh toán không dùng tiền mặt phải xét theo văn bản, kỳ và loại thuế áp dụng.")
 
-with tabs[7]:
+if selected_section == NAV_ITEMS[7]:
     st.subheader("Xem nhanh tiền vào, tiền ra và kết quả kinh doanh ước tính")
     show_guide(
         "Dùng khi chủ doanh nghiệp hoặc người quản lý muốn xem tình hình thu-chi và công nợ mà không phải tự tổng hợp từng dòng.",
@@ -764,7 +967,7 @@ with tabs[7]:
             except Exception as exc:
                 st.warning(f"Chưa tạo được PDF dashboard: {exc}")
 
-with tabs[8]:
+if selected_section == NAV_ITEMS[8]:
     st.subheader("Hỏi đáp nghiệp vụ và tra cứu căn cứ thuế")
     show_guide(
         "Dùng khi cần tìm hiểu một câu hỏi về thuế/kế toán và muốn ứng dụng tìm đoạn văn bản pháp luật đã được nạp vào kho.",
@@ -850,7 +1053,7 @@ with tabs[8]:
     st.markdown("- [Luật Thuế TNDN 67/2025/QH15](https://vanban.chinhphu.vn/?classid=1&docid=214607&pageid=27160&typ=)")
     st.markdown("- [Luật 09/2026/QH16 – sửa đổi các luật thuế](https://vanban.chinhphu.vn/?docid=218095&pageid=27160&typegroupid=3)")
 
-with tabs[9]:
+if selected_section == NAV_ITEMS[9]:
     st.subheader("Tài khoản và gói sử dụng")
     show_guide(
         "Dùng khu vực này để đăng nhập, tạo tài khoản, xem gói dịch vụ và quản lý thông tin tài khoản.",
@@ -944,7 +1147,7 @@ with tabs[9]:
 
 
 
-with tabs[10]:
+if selected_section == NAV_ITEMS[10]:
     st.subheader("Dùng AI đọc hóa đơn/UNC và tìm giao dịch thanh toán phù hợp")
     show_guide(
         "Dùng khi chứng từ là PDF hoặc ảnh chụp, hoặc khi cần so sánh hóa đơn với nhiều giao dịch ngân hàng.",
@@ -1144,7 +1347,7 @@ st.divider()
 st.caption("Trợ lý Kế toán SME · MVP mở rộng theo SRS v1.0 · Kế toán cần kiểm tra kết quả trước khi ghi sổ/kê khai.")
 
 
-with tabs[11]:
+if selected_section == NAV_ITEMS[11]:
     st.subheader("Quản lý hồ sơ từng lô nhập khẩu và tính chi phí hàng về kho")
     show_guide(
         "Dùng khi doanh nghiệp nhập máy móc/hàng hóa và cần gom chứng từ, so sánh giá dự kiến với chi phí thực tế theo từng lô LOG.",
