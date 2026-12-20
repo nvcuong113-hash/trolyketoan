@@ -39,7 +39,11 @@ def _safe_date(value: object) -> str | None:
     if isinstance(value, (int, float)) and 20000 <= float(value) <= 80000:
         parsed = pd.to_datetime(value, unit="D", origin="1899-12-30", errors="coerce")
     else:
-        parsed = pd.to_datetime(value, errors="coerce", dayfirst=True)
+        raw = str(value).strip()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+            parsed = pd.to_datetime(raw, format="%Y-%m-%d", errors="coerce")
+        else:
+            parsed = pd.to_datetime(raw, errors="coerce", dayfirst=True)
     return parsed.date().isoformat() if pd.notna(parsed) else None
 
 
