@@ -224,12 +224,13 @@ def process_intake_batch(
             "Cảnh báo": "",
         }
 
-        if digest in seen_hashes:
-            base["Kết quả xử lý"] = "Bỏ qua bản trùng"
-            base["Cảnh báo"] = f"Nội dung trùng với {seen_hashes[digest]}."
+        duplicate_key = f"{digest}:{code}"
+        if duplicate_key in seen_hashes:
+            base["Kết quả xử lý"] = "Bỏ qua bản trùng trong cùng mã LOG"
+            base["Cảnh báo"] = f"Nội dung trùng với {seen_hashes[duplicate_key]} trong cùng lô LOG."
             file_rows.append(base)
             continue
-        seen_hashes[digest] = name
+        seen_hashes[duplicate_key] = name
 
         if suffix in OCR_EXTENSIONS:
             if not allow_ocr:

@@ -26,7 +26,7 @@ def test_one_batch_opens_zip_and_groups_by_log_without_ocr():
     archive_buffer = io.BytesIO()
     with zipfile.ZipFile(archive_buffer, "w") as archive:
         archive.writestr("THANG 12/LOG1226045/1002_C26TVC_1576.pdf", b"%PDF-1.4 placeholder")
-        archive.writestr("THANG 12/LOG1226045/CSHT LOG1226045.pdf", b"%PDF-1.4 placeholder")
+        archive.writestr("THANG 12/LOG1226045/CSHT LOG1226045.pdf", b"%PDF-1.4 second different placeholder")
     batch = process_intake_batch(
         [{"name": "ho_so_nhap_khau.zip", "content": archive_buffer.getvalue()}],
         api_key="",
@@ -96,7 +96,7 @@ def test_batch_deduplicates_identical_file_content():
         {"name": "invoice_a.xml", "content": b"<Invoice><SHDon>123</SHDon></Invoice>"},
         {"name": "invoice_b.xml", "content": b"<Invoice><SHDon>123</SHDon></Invoice>"},
     ])
-    assert batch["files"].iloc[1]["Kết quả xử lý"] == "Bỏ qua bản trùng"
+    assert batch["files"].iloc[1]["Kết quả xử lý"] == "Bỏ qua bản trùng trong cùng mã LOG"
 
 
 def test_archive_rejects_path_traversal_and_never_extracts_files_to_disk():
@@ -115,3 +115,12 @@ def test_archive_rejects_path_traversal_and_never_extracts_files_to_disk():
 def test_batch_enforces_total_upload_size_limit():
     with pytest.raises(ValueError, match="100 MB"):
         process_intake_batch([{"name": "large.pdf", "content": b"x" * (100 * 1024 * 1024 + 1)}])
+
+
+def test_duplicate_content_in_different_log_lots_is_not_suppressed():
+    same_pdf = b"%PDF-1.4 identical invoice copy"
+    batch = process_intake_batch([
+        {"name": "LOG1226045/invoice.pdf", "content": same_pdf},
+        {"name": "LOG1226048/invoice.pdf", "content": same_pdf},
+    ], allow_ocr=False)
+    assert (batch["files"]["Kết quả xử lý"] == "Chờ xác nhận OCR").sum() == 2
